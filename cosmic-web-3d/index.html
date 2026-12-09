@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#04060f" />
+  <title>宇宙网 · 十亿光年 | 3D 星系分布图</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="gl" aria-label="以银河系为中心、半径十亿光年的三维宇宙星系分布图"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div id="labels" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="40" height="40">
+          <circle cx="20" cy="20" r="5.2" fill="currentColor" opacity=".95"/>
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" fill="none" stroke="currentColor" stroke-width="1" opacity=".5" transform="rotate(-24 20 20)"/>
+          <ellipse cx="20" cy="20" rx="16" ry="6.2" fill="none" stroke="currentColor" stroke-width="1" opacity=".25" transform="rotate(38 20 20)"/>
+          <circle cx="33" cy="13" r="1.5" fill="#ffd27a"/>
+          <circle cx="7" cy="27" r="1.2" fill="#78e7ff"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>宇宙网 <span>·</span> 十亿光年</h1>
+        <p>COSMIC WEB <i>/</i> 1 BILLION LIGHT-YEARS</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="ghost-btn" id="btnSources">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>
+        数据说明
+      </button>
+      <button class="ghost-btn icon-only" id="btnPanel" aria-label="显示或隐藏控制面板">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel" id="panel">
+    <div class="panel-head">
+      <span>观测控制台</span>
+      <span class="head-right"><span class="live"><i></i>LIVE</span><button class="panel-close" id="panelClose" aria-label="关闭控制面板">&times;</button></span>
+    </div>
+
+    <div class="control">
+      <div class="control-line">
+        <label for="range">视界半径</label>
+        <output id="rangeVal">10.0 亿光年</output>
+      </div>
+      <input type="range" id="range" min="200" max="1000" step="10" value="1000" />
+      <div class="ticks"><span>2 亿</span><span>5 亿</span><span>8 亿</span><span>10 亿</span></div>
+    </div>
+
+    <div class="control">
+      <div class="control-line">
+        <label for="bright">星系亮度</label>
+        <output id="brightVal">100%</output>
+      </div>
+      <input type="range" id="bright" min="40" max="160" step="5" value="100" />
+    </div>
+
+    <div class="control">
+      <div class="control-line">
+        <label for="dotsize">光点尺寸</label>
+        <output id="dotsizeVal">100%</output>
+      </div>
+      <input type="range" id="dotsize" min="60" max="180" step="5" value="100" />
+    </div>
+
+    <div class="control">
+      <div class="control-line"><label>视角预设</label></div>
+      <div class="segmented" id="views">
+        <button data-view="iso" class="on">斜视</button>
+        <button data-view="side">侧视</button>
+        <button data-view="top">俯视</button>
+      </div>
+    </div>
+
+    <div class="control toggles">
+      <button class="toggle on" data-toggle="labels"><i></i>结构标签</button>
+      <button class="toggle on" data-toggle="grid"><i></i>参考网格</button>
+      <button class="toggle on" data-toggle="real"><i></i>2MRS 实测样本</button>
+      <button class="toggle on" data-toggle="rotate"><i></i>自动旋转</button>
+    </div>
+
+    <button class="primary-btn enter-btn" id="btnEnterGalaxy">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      进入室女座超星系团
+    </button>
+    <button class="primary-btn" id="btnReset">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      重置视角
+    </button>
+    <button class="link-btn" id="btnSourcesAlt">数据来源与说明</button>
+
+    <div class="panel-foot">
+      <span>H<sub>0</sub> = 70 km/s/Mpc</span>
+      <span>赤道坐标 J2000</span>
+    </div>
+  </aside>
+
+  <button class="fab" id="fabPanel" aria-label="打开观测控制台">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
+  </button>
+
+  <section class="stats" aria-live="polite">
+    <div class="stat">
+      <b id="statCount">—</b>
+      <span>可见星系</span>
+    </div>
+    <div class="stat">
+      <b>46</b>
+      <span>超星系团</span>
+    </div>
+    <div class="stat">
+      <b id="statRadius">10.0</b>
+      <span>亿光年</span>
+    </div>
+    <div class="stat real-stat">
+      <b id="statReal">2,437</b>
+      <span>2MRS 样本</span>
+    </div>
+  </section>
+
+  <div class="legend">
+    <div class="legend-title">星系密度</div>
+    <div class="legend-bar"></div>
+    <div class="legend-labels"><span>稀疏 / 空洞</span><span>纤维</span><span>星系团核心</span></div>
+    <div class="legend-real"><i></i>2MRS 实测星系</div>
+  </div>
+
+  <div class="hint" id="hint">
+    <span class="mouse"><i></i></span>
+    <span id="hintText">拖动旋转 · 滚轮缩放 · 点击室女座超星系团进入</span>
+  </div>
+
+  <div class="info-card" id="infoCard" hidden>
+    <button class="info-close" id="infoClose" aria-label="关闭">&times;</button>
+    <div class="info-kicker" id="infoKicker">SUPERCLUSTER</div>
+    <h2 id="infoTitle">—</h2>
+    <div class="info-en" id="infoEn">—</div>
+    <div class="info-meta" id="infoMeta">—</div>
+    <p id="infoBlurb">—</p>
+  </div>
+
+  <div class="loader" id="loader">
+    <div class="loader-inner">
+      <div class="loader-orbit" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <i></i>
+      </div>
+      <div class="loader-title">正在重建宇宙网</div>
+      <div class="loader-sub">RECONSTRUCTING THE COSMIC WEB</div>
+      <div class="loader-bar"><i id="loaderBar"></i></div>
+      <div class="loader-note" id="loaderNote">载入 2MRS 星系样本…</div>
+    </div>
+  </div>
+
+  <div class="modal" id="sourcesModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle">
+      <button class="modal-close" data-close-modal aria-label="关闭">&times;</button>
+      <div class="modal-kicker">DATA &amp; METHOD</div>
+      <h2 id="sourcesTitle">这张图是怎么来的？</h2>
+      <p class="lead">这是一幅<strong>以银河系为中心、半径约 10 亿光年</strong>的三维宇宙网示意图。它把公开天文目录中的超星系团位置，与按大尺度结构规律生成的星系点云结合起来，用于直观展示宇宙网的节点、纤维与空洞。</p>
+
+      <h3>真实数据锚点</h3>
+      <ul>
+        <li><b>2MASS Redshift Survey (2MRS)</b> — Huchra et al. 2012, ApJS 199, 26；VizieR <a href="https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/199/26" target="_blank" rel="noopener">J/ApJS/199/26</a>。本图叠加了其中 2,437 个星系的实测位置（橙色点）。</li>
+        <li><b>2MASS Galaxy Group Catalog</b> — Tully 2015, AJ 149, 171；VizieR <a href="https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/149/171" target="_blank" rel="noopener">J/AJ/149/171</a>。用于校准超星系团与星系群的尺度。</li>
+        <li><b>超星系团目录</b> — “A List of the Nearest Superclusters”，Atlas of the Universe / Durham University，基于 Abell–ACO 星系团汇编（Struble &amp; Rood 1999；Fairall 1998）。46 个结构的赤经、赤纬、距离与尺度取自该表。</li>
+        <li><b>拉尼亚凯亚</b> — Tully et al. 2014, Nature 513, 71；<b>牧夫座空洞</b>、<b>地方空洞</b>等空洞的尺度取自文献常用值。</li>
+      </ul>
+
+      <h3>点云与距离</h3>
+      <p>星系点云不是逐星系的观测列表，而是<strong>依据上述超星系团位置生成的示意性密度场</strong>：节点处生成团簇，节点之间生成弯曲纤维，三节点之间生成星系壁，并按已知空洞的位置挖空。距离采用哈勃流近似（H<sub>0</sub> = 70 km/s/Mpc），未作本动速度改正，因此纤维沿视线方向可能存在“上帝手指”式的拉伸。</p>
+
+      <h3>如何阅读</h3>
+      <ul>
+        <li><b>颜色</b>：蓝→青→金→白，表示局部星系密度由低到高。</li>
+        <li><b>银道面</b>：银河系尘埃遮蔽形成的“隐匿带”在图中表现为一条低密度带。</li>
+        <li><b>交互</b>：拖动旋转，滚轮/双指缩放，右键或 Shift+拖动平移；点击结构标签可飞抵该结构。</li>
+      </ul>
+
+      <h3>从宇宙网到太阳系</h3>
+      <p>点击“进入室女座超星系团”会飞入<strong>室女座超星系团模型</strong>：室女座星系团、本星系群、M81 群、半人马座 A 群等主要成员。双击“本星系群”进入<strong>银河系模型</strong>：两条主旋臂 + 两条次级旋臂、棒状核球、暗尘埃带、银晕与太阳位置。银河系结构同样是示意性模型，不是逐恒星观测图；太阳按真实银心距约 8.2 kpc 放置。再双击太阳位置，会进入<strong>太阳系模型</strong>：八大行星、小行星带与柯伊伯带。点击太阳或任一行星会把天体放大到左侧，并在右侧打开包含真实 NASA/ESA 照片、尺寸、质量、轨道与温度的“天体档案”。太阳系按真实 AU 距离和行星半径比例构建，初始视野中行星只是极小的光点。</p>
+
+      <h3>边界与误差</h3>
+      <p>2MRS 在 |b| &lt; 5° 的银道面附近基本不可见，且红移巡天在远处受流量限制；因此图中远处与银道面附近的细节应视为示意。10 亿光年约为可观测宇宙直径的 7%，更远的宇宙网并未画入。银河系与太阳系两级为独立的三维示意模型，主要用于表达层级关系。</p>
+
+      <div class="modal-foot">
+        <span>Built offline · WebGL · no external dependencies</span>
+        <button class="primary-btn small" data-close-modal>开始探索</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-root" id="detailRoot" hidden aria-hidden="true">
+    <canvas id="detailCanvas"></canvas>
+    <div class="vignette detail-vignette" aria-hidden="true"></div>
+    <div class="labels-layer" id="detailLabels"></div>
+
+    <header class="detail-topbar">
+      <button class="detail-back" id="detailBack" aria-label="返回宇宙网">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg>
+        宇宙网
+      </button>
+      <div class="detail-brand">
+        <div class="detail-eyebrow" id="detailEyebrow">MILKY WAY</div>
+        <h1 id="detailTitle">银河系</h1>
+      </div>
+      <nav class="crumbs" id="detailCrumbs" aria-label="层级导航">
+        <button data-dlevel="cosmic">宇宙网</button><i>/</i>
+        <button data-dlevel="virgo">室女座超星系团</button><i>/</i>
+        <button data-dlevel="localgroup">本星系群</button><i>/</i>
+        <button data-dlevel="galaxy" class="on">银河系</button><i>/</i>
+        <button data-dlevel="solar">太阳系</button>
+      </nav>
+      <button class="ghost-btn detail-src-btn" id="detailSources">数据说明</button>
+    </header>
+
+    <aside class="panel detail-panel" id="detailPanel">
+      <div class="panel-head">
+        <span id="detailPanelTitle">银河系控制台</span>
+        <span class="head-right"><span class="live"><i></i>LIVE</span><button class="panel-close" id="detailPanelClose" aria-label="关闭控制面板">&times;</button></span>
+      </div>
+
+      <div class="control">
+        <div class="control-line">
+          <label for="dBright">恒星亮度</label>
+          <output id="dBrightVal">100%</output>
+        </div>
+        <input type="range" id="dBright" min="40" max="160" step="5" value="100" />
+      </div>
+
+      <div class="control">
+        <div class="control-line">
+          <label for="dSize">光点尺寸</label>
+          <output id="dSizeVal">100%</output>
+        </div>
+        <input type="range" id="dSize" min="60" max="180" step="5" value="100" />
+      </div>
+
+      <div class="control toggles">
+        <button class="toggle on" data-dtoggle="labels"><i></i>结构标签</button>
+        <button class="toggle on" data-dtoggle="rotate"><i></i>自动旋转</button>
+        <button class="toggle on detail-solar-only" data-dtoggle="orbits"><i></i>行星轨道</button>
+        <button class="toggle on detail-solar-only" data-dtoggle="moonlabels" title="显示或隐藏卫星旁边的小标签"><i></i>卫星标签</button>
+      </div>
+
+      <button class="primary-btn detail-virgo-only" id="dEnterLocalGroup">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        进入本星系群
+      </button>
+      <button class="primary-btn detail-localgroup-only" id="dEnterGalaxy">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        进入银河系
+      </button>
+      <button class="primary-btn detail-galaxy-only" id="dEnterSolar">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-24 12 12)"/></svg>
+        进入太阳系
+      </button>
+      <button class="primary-btn detail-localgroup-only" id="dBackVirgo">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        返回室女座超星系团
+      </button>
+      <button class="primary-btn detail-galaxy-only" id="dBackLocalGroup">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        返回本星系群
+      </button>
+      <button class="primary-btn detail-solar-only" id="dBackGalaxy">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        返回银河系
+      </button>
+      <button class="link-btn" id="dCosmic">返回宇宙网</button>
+
+      <div class="panel-foot">
+        <span id="detailScale">直径 ~10 万光年</span>
+        <span>示意性模型</span>
+      </div>
+    </aside>
+
+    <section class="stats detail-stats" id="detailStats" aria-live="polite">
+      <div class="stat"><b id="dStatA">—</b><span id="dStatALabel">恒星</span></div>
+      <div class="stat"><b id="dStatB">—</b><span id="dStatBLabel">直径</span></div>
+      <div class="stat"><b id="dStatC">—</b><span id="dStatCLabel">太阳轨道</span></div>
+    </section>
+
+    <div class="hint detail-hint" id="detailHint">
+      <span class="mouse"><i></i></span>
+      <span id="detailHintText">拖动旋转 · 滚轮缩放 · 双击太阳位置进入太阳系</span>
+    </div>
+
+    <div class="info-card detail-info" id="detailInfo" hidden>
+      <button class="info-close" id="dInfoClose" aria-label="关闭">&times;</button>
+      <div class="info-kicker" id="dInfoKicker">MILKY WAY</div>
+      <h2 id="dInfoTitle">—</h2>
+      <div class="info-en" id="dInfoEn">—</div>
+      <div class="info-meta" id="dInfoMeta">—</div>
+      <p id="dInfoBlurb">—</p>
+    </div>
+
+    <button class="fab detail-fab" id="detailFab" aria-label="打开控制面板">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
+    </button>
+
+    <div class="planet-view" id="planetView" hidden>
+      <button class="planet-back" id="planetBack">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg>
+        返回太阳系
+      </button>
+      <div class="planet-stage-hint">拖动旋转 · 滚轮缩放 · 实时纹理球</div>
+      <div class="moon-labels" id="moonLabels"></div>
+
+      <aside class="planet-dossier" id="planetDossier" aria-live="polite">
+        <div class="planet-photo">
+          <img id="planetPhoto" alt="" />
+          <div class="planet-photo-badge" id="planetPhotoBadge">LOCAL RENDER</div>
+          <div class="planet-photo-credit" id="planetPhotoCredit">本地纹理渲染</div>
+        </div>
+
+        <div class="planet-gallery-head"><span>图片集</span><span>点击缩略图放大</span></div>
+        <div class="planet-gallery" id="planetGallery"></div>
+
+        <div class="dossier-head">
+          <div class="dossier-kicker" id="planetKicker">PLANET 03 · TERRESTRIAL</div>
+          <h2 id="planetName">地球</h2>
+          <div class="dossier-en" id="planetEn">EARTH</div>
+        </div>
+
+        <p class="dossier-blurb" id="planetBlurb"></p>
+
+        <div class="moon-block" id="moonBlock">
+          <div class="dossier-sub">主要卫星 · 真实轨道比例</div>
+          <div class="moon-names" id="planetMoons"></div>
+          <button class="moon-label-toggle on" id="moonLabelToggle" type="button" title="显示或隐藏卫星旁边的小标签">卫星标签：开</button>
+          <button class="moon-system-btn" id="moonSystemBtn" type="button">查看真实比例卫星系统</button>
+        </div>
+
+        <div class="moon-features" id="moonFeaturesBlock" hidden>
+          <div class="dossier-sub">著名地貌</div>
+          <div class="moon-feature-list" id="moonFeatures"></div>
+        </div>
+
+        <dl class="planet-facts" id="planetFacts"></dl>
+
+        <div class="dossier-sub" id="planetSwitcherLabel">切换行星</div>
+        <div class="planet-switcher" id="planetSwitcher"></div>
+
+        <div class="dossier-source">
+          照片：<a id="planetSource" href="#" target="_blank" rel="noopener">Wikimedia Commons</a>
+          · 需联网；离线时显示本地渲染图<br />
+          3D 纹理：Solar System Scope / NASA 影像（CC BY 4.0）
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="warp" id="warp" aria-hidden="true">
+    <div class="warp-ring"></div>
+    <div class="warp-label" id="warpLabel">进入室女座超星系团</div>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lb-close" id="lbClose" aria-label="关闭">&times;</button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="上一张">&#8249;</button>
+    <figure class="lb-figure">
+      <img id="lbImage" alt="" />
+      <figcaption>
+        <div class="lb-title" id="lbTitle">—</div>
+        <div class="lb-meta"><span id="lbCredit">—</span><span id="lbCount"></span></div>
+      </figcaption>
+    </figure>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="下一张">&#8250;</button>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="textures.js"></script>
+  <script src="sun_texture.js"></script>
+  <script src="moon_texture.js"></script>
+  <script src="gallery.js"></script>
+  <script src="moon_gallery.js"></script>
+  <script src="blackhole_gallery.js"></script>
+  <script src="detail.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
