@@ -3856,7 +3856,7 @@
     ];
     const fl = Math.hypot(f[0], f[1], f[2]) || 1;
     f[0] /= fl; f[1] /= fl; f[2] /= fl;
-    let up = Math.abs(f[2]) > 0.985 ? [0, 1, 0] : [0, 0, 1];
+    let up = [0, 0, 1];
     let r = [
       f[1] * up[2] - f[2] * up[1],
       f[2] * up[0] - f[0] * up[2],
@@ -4579,7 +4579,7 @@
 
     const c = activeCam();
     const eye = cameraEye();
-    const up = Math.abs(Math.cos(c.phi)) > 0.985 ? [0, 1, 0] : [0, 0, 1];
+    const up = [0, 0, 1];
     mat4LookAt(viewMat, eye, c.target, up);
     const cfg = CONFIG[state.level];
     let near = cfg.near;

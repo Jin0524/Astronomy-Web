@@ -816,7 +816,7 @@
       cam.target[1] - eye[1],
       cam.target[2] - eye[2],
     ]);
-    let up = Math.abs(forward[2]) > 0.985 ? [0, 1, 0] : [0, 0, 1];
+    let up = [0, 0, 1];
     const right = norm3(cross(forward, up));
     up = norm3(cross(right, forward));
     return { eye, forward, right, up };
@@ -1189,7 +1189,7 @@
     drawBackground();
 
     const eye = cameraEye();
-    let up = Math.abs(Math.cos(cam.phi)) > 0.985 ? [0, 1, 0] : [0, 0, 1];
+    const up = [0, 0, 1];
     mat4LookAt(viewMat, eye, cam.target, up);
     mat4Multiply(viewProj, projMat, viewMat);
 
