@@ -1544,7 +1544,7 @@
 
       const q = new URLSearchParams(location.search);
       const dl = q.get('detail');
-      if ((dl === 'virgo' || dl === 'localgroup' || dl === 'galaxy' || dl === 'solar') && window.DetailApp) {
+      if ((dl === 'virgo' || dl === 'localgroup' || dl === 'galaxy' || dl === 'solar' || dl === 'm31' || dl === 'm33' || dl === 'lmc' || dl === 'smc') && window.DetailApp) {
         setTimeout(() => {
           document.body.classList.add('detail-open');
           window.DetailApp.open(dl);

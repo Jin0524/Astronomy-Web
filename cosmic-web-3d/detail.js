@@ -128,10 +128,48 @@
       hint: '拖动旋转 · 滚轮朝光标放大 · 双击行星标签进入档案 · 缩小返回银河系',
       stats: [['8', '行星'], ['1', '恒星'], ['30.1 AU', '海王星轨道']],
     },
+    m31: {
+      title: '仙女座星系',
+      eyebrow: 'M31 · ANDROMEDA GALAXY',
+      panel: '仙女座星系控制台',
+      scale: '直径 ~22 万光年 · 本星系群最大成员',
+      hint: '拖动旋转 · 滚轮缩放 · 双击标签查看 · 缩小返回本星系群',
+      stats: [['~1 万亿', '恒星估计'], ['22 万光年', '星系直径'], ['250 万光年', '距银河系']],
+    },
+    m33: {
+      title: '三角座星系',
+      eyebrow: 'M33 · TRIANGULUM GALAXY',
+      panel: '三角座星系控制台',
+      scale: '直径 ~6 万光年 · 絮状螺旋星系',
+      hint: '拖动旋转 · 滚轮缩放 · 双击标签查看 · 缩小返回本星系群',
+      stats: [['~400 亿', '恒星估计'], ['6 万光年', '星系直径'], ['270 万光年', '距银河系']],
+    },
+    lmc: {
+      title: '大麦哲伦云',
+      eyebrow: 'LARGE MAGELLANIC CLOUD',
+      panel: '大麦哲伦云控制台',
+      scale: '直径 ~1.4 万光年 · 银河系卫星星系',
+      hint: '拖动旋转 · 滚轮缩放 · 双击标签查看 · 缩小返回本星系群',
+      stats: [['~300 亿', '恒星估计'], ['1.4 万光年', '星系直径'], ['16 万光年', '距银河系']],
+    },
+    smc: {
+      title: '小麦哲伦云',
+      eyebrow: 'SMALL MAGELLANIC CLOUD',
+      panel: '小麦哲伦云控制台',
+      scale: '直径 ~7,000 光年 · 银河系卫星星系',
+      hint: '拖动旋转 · 滚轮缩放 · 双击标签查看 · 缩小返回本星系群',
+      stats: [['~30 亿', '恒星估计'], ['7,000 光年', '星系直径'], ['20 万光年', '距银河系']],
+    },
   };
 
   const VIRGO_VIEW_TARGET = [-9, -3, 0];
   const LOCAL_GROUP_VIEW_TARGET = [0.9, 0, 0];
+  const BRANCH_LEVELS = {
+    m31: { title: '仙女座星系', target: [2.5, 0.20, 0.10], theta: -0.78, phi: 0.84, radius: 1.55 },
+    m33: { title: '三角座星系', target: [2.82, -0.48, 0.22], theta: -0.92, phi: 0.88, radius: 0.88 },
+    lmc: { title: '大麦哲伦云', target: [0.18, 0.12, 0.03], theta: -1.02, phi: 0.90, radius: 0.30 },
+    smc: { title: '小麦哲伦云', target: [0.24, -0.10, 0.06], theta: -1.02, phi: 0.90, radius: 0.22 },
+  };
 
   const cams = {
     virgo: {
@@ -158,6 +196,30 @@
       def: { theta: -1.1, phi: 0.82, radius: 95 },
       min: 0.00008, max: 260, speed: 0.022,
     },
+    m31: {
+      theta: -0.78, phi: 0.84, radius: 1.55, target: [2.5, 0.20, 0.10],
+      desired: { theta: -0.78, phi: 0.84, radius: 1.55, target: [2.5, 0.20, 0.10] },
+      def: { theta: -0.78, phi: 0.84, radius: 1.55 },
+      min: 0.55, max: 5.0, speed: 0.018,
+    },
+    m33: {
+      theta: -0.92, phi: 0.88, radius: 0.88, target: [2.82, -0.48, 0.22],
+      desired: { theta: -0.92, phi: 0.88, radius: 0.88, target: [2.82, -0.48, 0.22] },
+      def: { theta: -0.92, phi: 0.88, radius: 0.88 },
+      min: 0.28, max: 3.0, speed: 0.018,
+    },
+    lmc: {
+      theta: -1.02, phi: 0.90, radius: 0.30, target: [0.18, 0.12, 0.03],
+      desired: { theta: -1.02, phi: 0.90, radius: 0.30, target: [0.18, 0.12, 0.03] },
+      def: { theta: -1.02, phi: 0.90, radius: 0.30 },
+      min: 0.09, max: 1.2, speed: 0.018,
+    },
+    smc: {
+      theta: -1.02, phi: 0.90, radius: 0.22, target: [0.24, -0.10, 0.06],
+      desired: { theta: -1.02, phi: 0.90, radius: 0.22, target: [0.24, -0.10, 0.06] },
+      def: { theta: -1.02, phi: 0.90, radius: 0.22 },
+      min: 0.07, max: 0.9, speed: 0.018,
+    },
   };
 
   const CONFIG = {
@@ -165,10 +227,14 @@
     localgroup: { near: 0.002, far: 120 },
     galaxy: { near: 0.02, far: 1400 },
     solar: { near: 0.0000001, far: 5000 },
+    m31: { near: 0.0008, far: 60 },
+    m33: { near: 0.0004, far: 40 },
+    lmc: { near: 0.0001, far: 20 },
+    smc: { near: 0.00008, far: 16 },
   };
 
   // Zooming out past these radii continues into the next larger level.
-  const AUTO_OUT_RADIUS = { solar: 240, galaxy: 150, localgroup: 24, virgo: 140 };
+  const AUTO_OUT_RADIUS = { solar: 240, galaxy: 150, localgroup: 24, virgo: 140, m31: 4.5, m33: 2.6, lmc: 1.0, smc: 0.75 };
 
   function activeCam() { return cams[state.level]; }
 
@@ -437,8 +503,8 @@
 
     // dwarf satellites: LMC, SMC, M32, M110 and a few distant dwarfs
     const dwarfs = [
-      [LOCAL_GROUP_MEMBERS.lmc, 0.075, 340, [0.56, 0.78, 1.0]],
-      [LOCAL_GROUP_MEMBERS.smc, 0.055, 220, [0.62, 0.80, 1.0]],
+      [LOCAL_GROUP_MEMBERS.lmc, 0.085, 1200, [0.56, 0.78, 1.0]],
+      [LOCAL_GROUP_MEMBERS.smc, 0.065, 800, [0.62, 0.80, 1.0]],
       [LOCAL_GROUP_MEMBERS.m32, 0.045, 160, [0.92, 0.76, 0.52]],
       [LOCAL_GROUP_MEMBERS.m110, 0.065, 190, [0.86, 0.74, 0.54]],
       [[-1.6, 0.7, 0.5], 0.04, 80, [0.64, 0.78, 0.96]],
@@ -455,6 +521,27 @@
         );
       }
       addGlow(center, sigma * 1.4, color);
+    }
+
+    // LMC/SMC bars and irregular star-forming knots
+    const dwarfBars = [
+      [LOCAL_GROUP_MEMBERS.lmc, 0.11, 0.18, 900, [0.72, 0.86, 1.0]],
+      [LOCAL_GROUP_MEMBERS.smc, 0.085, -0.42, 620, [0.76, 0.88, 1.0]],
+    ];
+    for (const [center, halfLen, angle, n, color] of dwarfBars) {
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      for (let i = 0; i < n; i++) {
+        const along = (rand() * 2 - 1) * halfLen;
+        const thin = gauss() * halfLen * 0.16;
+        addPoint(
+          center[0] + ca * along - sa * thin,
+          center[1] + sa * along + ca * thin,
+          center[2] + gauss() * halfLen * 0.10,
+          [color[0] * (0.65 + rand() * 0.35), color[1] * (0.65 + rand() * 0.35), color[2] * (0.65 + rand() * 0.35)],
+          0.004 + rand() * 0.009
+        );
+      }
+      addGlow(center, halfLen * 0.9, color);
     }
 
     // background stars
@@ -484,6 +571,31 @@
         size: new Float32Array(bg.size), count: bg.size.length,
       },
       glows: new Float32Array(glows), glowsCount: glows.length / 9,
+    };
+  }
+
+  function buildBranchCloud(level) {
+    const spec = {
+      m31: { r: 1.12 },
+      m33: { r: 0.50 },
+      lmc: { r: 0.145 },
+      smc: { r: 0.115 },
+    }[level];
+    const target = BRANCH_LEVELS[level].target;
+    const src = localGroupData.cloud;
+    const pos = [], col = [], size = [];
+    for (let i = 0; i < src.count; i++) {
+      const x = src.pos[i * 3], y = src.pos[i * 3 + 1], z = src.pos[i * 3 + 2];
+      if (Math.hypot(x - target[0], y - target[1], z - target[2]) > spec.r) continue;
+      pos.push(x, y, z);
+      col.push(src.col[i * 3], src.col[i * 3 + 1], src.col[i * 3 + 2]);
+      size.push(src.size[i]);
+    }
+    return {
+      pos: new Float32Array(pos),
+      col: new Float32Array(col),
+      size: new Float32Array(size),
+      count: size.length,
     };
   }
 
@@ -1981,6 +2093,7 @@
   let viewProj = new Float32Array(16);
   let galaxyCloud = null;
   let solarClouds = null;
+  let localGroupData = null;
   let planetVerts = null;
   let saturnVerts = null;
   let solarTime = 0;
@@ -2452,13 +2565,17 @@
     }
 
     // Local Group: Milky Way, Andromeda, Triangulum and dwarf satellites.
+    localGroupData = buildLocalGroupScene();
     {
-      const local = buildLocalGroupScene();
+      const local = localGroupData;
       uploadCloud(local.cloud, 'localgroup');
       uploadCloud(local.dust, 'localDust');
       uploadCloud(local.bg, 'localBg');
       bufs.localGlows = makeBuffer(local.glows);
       bufs.localGlowCount = local.glowsCount;
+      for (const level of Object.keys(BRANCH_LEVELS)) {
+        uploadCloud(buildBranchCloud(level), `branch_${level}`);
+      }
     }
 
     // galaxy glows: core, disk haze, bar, sun marker
@@ -2674,17 +2791,56 @@
       },
       {
         zh: '仙女座星系', en: 'Andromeda Galaxy', pos: [2.5, 0.20, 0.10], sub: 'M31 · ~250 万光年',
-        kind: 'core', priority: 160, flip: true,
+        kind: 'core', priority: 160, flip: true, enterTo: 'm31',
         meta: '本星系群最大成员 · 未来将与银河系合并',
-        blurb: '仙女座星系是离银河系最近的大型螺旋星系，直径约 22 万光年，正以约 110 km/s 接近银河系。',
+        blurb: '仙女座星系是离银河系最近的大型螺旋星系，直径约 22 万光年，正以约 110 km/s 接近银河系。双击进入仙女座星系页面。',
       },
       {
         zh: '三角座星系', en: 'Triangulum Galaxy', pos: [2.82, -0.48, 0.22], sub: 'M33 · ~270 万光年',
-        kind: 'core', priority: 90, flip: true,
+        kind: 'core', priority: 90, flip: true, enterTo: 'm33',
         meta: '本星系群第三大星系',
-        blurb: '三角座星系是较小的絮状螺旋星系，可能通过引力与仙女座星系相联系。',
+        blurb: '三角座星系是较小的絮状螺旋星系，可能通过引力与仙女座星系相联系。双击进入三角座星系页面。',
+      },
+      {
+        zh: '大麦哲伦云', en: 'Large Magellanic Cloud', pos: [0.18, 0.12, 0.03], sub: 'LMC · ~16 万光年',
+        kind: 'core', priority: 120, flip: true, enterTo: 'lmc',
+        meta: '银河系最大的卫星星系 · 塔兰图拉星云所在',
+        blurb: '大麦哲伦云是银河系最大的卫星星系，拥有活跃的恒星形成区和著名的塔兰图拉星云。双击进入大麦哲伦云页面。',
+      },
+      {
+        zh: '小麦哲伦云', en: 'Small Magellanic Cloud', pos: [0.24, -0.10, 0.06], sub: 'SMC · ~20 万光年',
+        kind: 'core', priority: 110, flip: true, enterTo: 'smc',
+        meta: '银河系卫星星系 · 与大麦哲伦云相互作用',
+        blurb: '小麦哲伦云是银河系的卫星星系，形态不规则，正与大麦哲伦云发生引力相互作用。双击进入小麦哲伦云页面。',
       },
     ];
+  }
+
+  function branchLabels(level) {
+    const sets = {
+      m31: [
+        { zh: 'M31* 核心', en: 'Andromeda Core', pos: [2.5, 0.20, 0.10], sub: '中心超大质量黑洞', kind: 'center', priority: 200, meta: '仙女座星系核心 · 约 1 亿倍太阳质量黑洞', blurb: '仙女座星系中心隐藏着一个超大质量黑洞 M31*，质量约为太阳的 1 亿倍。' },
+        { zh: 'NGC 206', en: 'Star Cloud', pos: [2.62, 0.38, 0.12], sub: '亮星云 / 恒星形成区', kind: 'arm', priority: 90, flip: true, meta: '仙女座星系中的巨大恒星云', blurb: 'NGC 206 是仙女座星系中一个明亮的恒星形成区，包含大量年轻蓝巨星。' },
+        { zh: 'M32', en: 'Satellite Galaxy', pos: [2.32, 0.12, 0.04], sub: '椭圆卫星星系', kind: 'core', priority: 70, meta: '仙女座星系伴星系', blurb: 'M32 是一个紧凑的椭圆状卫星星系，可能是仙女座星系早期并合留下的核心。' },
+        { zh: 'M110', en: 'Satellite Galaxy', pos: [2.70, -0.08, 0.12], sub: '椭圆卫星星系', kind: 'core', priority: 60, flip: true, meta: '仙女座星系伴星系', blurb: 'M110 是仙女座星系的另一个椭圆状卫星星系，拥有较暗的尘埃带。' },
+      ],
+      m33: [
+        { zh: 'M33 核心', en: 'Triangulum Core', pos: [2.82, -0.48, 0.22], sub: '星系核心 · HII 区', kind: 'center', priority: 200, meta: '三角座星系核心', blurb: '三角座星系的核心区域恒星密集，周围分布着大量年轻星团和 HII 区。' },
+        { zh: 'NGC 604', en: 'Giant HII Region', pos: [2.95, -0.35, 0.24], sub: '巨型恒星形成区', kind: 'arm', priority: 100, flip: true, meta: '三角座星系最亮的 HII 区', blurb: 'NGC 604 是三角座星系中巨大的恒星形成区，直径约 1,500 光年，包含大量年轻大质量恒星。' },
+        { zh: '絮状旋臂', en: 'Flocculent Arms', pos: [2.70, -0.55, 0.20], sub: '不规则旋臂结构', kind: 'arm', priority: 60, meta: '三角座星系 · 絮状螺旋', blurb: '三角座星系的旋臂较为松散破碎，呈现絮状结构，是研究恒星形成的理想目标。' },
+      ],
+      lmc: [
+        { zh: '塔兰图拉星云', en: 'Tarantula Nebula', pos: [0.18, 0.16, 0.03], sub: '30 Doradus · 巨型 HII 区', kind: 'center', priority: 200, meta: '大麦哲伦云最活跃的恒星形成区', blurb: '塔兰图拉星云（30 Doradus）是大麦哲伦云中最亮的恒星形成区，也是本星系群中最活跃的星云之一。' },
+        { zh: 'LMC 棒', en: 'LMC Bar', pos: [0.16, 0.12, 0.03], sub: '不规则星系棒', kind: 'arm', priority: 100, flip: true, meta: '大麦哲伦云主体', blurb: '大麦哲伦云具有明显的棒状主体，周围分布着气体、尘埃和年轻星团。' },
+        { zh: 'LMC 晕', en: 'LMC Halo', pos: [0.24, 0.20, 0.04], sub: '外围恒星晕', kind: 'core', priority: 60, meta: '大麦哲伦云外围结构', blurb: '大麦哲伦云的外围恒星晕延伸到很远，记录着它与银河系及小麦哲伦云的相互作用历史。' },
+      ],
+      smc: [
+        { zh: 'SMC 棒', en: 'SMC Bar', pos: [0.24, -0.10, 0.06], sub: '主体棒状结构', kind: 'center', priority: 200, meta: '小麦哲伦云主体', blurb: '小麦哲伦云的主体呈细长棒状，内部恒星形成活动活跃。' },
+        { zh: 'SMC 翼', en: 'SMC Wing', pos: [0.30, -0.06, 0.07], sub: '东北方向延伸结构', kind: 'arm', priority: 100, flip: true, meta: '小麦哲伦云外围', blurb: '小麦哲伦云的“翼”是向大麦哲伦云方向延伸的结构，表明两个卫星星系正在相互作用。' },
+        { zh: '星团区', en: 'Star Clusters', pos: [0.21, -0.14, 0.05], sub: '年轻星团与 HII 区', kind: 'core', priority: 60, meta: '小麦哲伦云恒星形成区', blurb: '小麦哲伦云拥有大量年轻星团和 HII 区，是研究低金属丰度恒星形成的天然实验室。' },
+      ],
+    };
+    return sets[level] || [];
   }
 
   function virgoLabels() {
@@ -2888,6 +3044,7 @@
     labelLayer.innerHTML = '';
     labels = (state.level === 'virgo' ? virgoLabels() :
       state.level === 'localgroup' ? localGroupLabels() :
+      BRANCH_LEVELS[state.level] ? branchLabels(state.level) :
       state.level === 'galaxy' ? galaxyLabels() : solarLabels()).map(makeLabel);
     labels.sort((a, b) => b.priority - a.priority);
     requestAnimationFrame(() => {
@@ -3920,7 +4077,8 @@
     if (!limit) return;
     if (activeCam().desired.radius < limit) return;
     autoOutLock = performance.now() + 1800;
-    if (state.level === 'solar') enterLevel('galaxy');
+    if (BRANCH_LEVELS[state.level]) enterLevel('localgroup');
+    else if (state.level === 'solar') enterLevel('galaxy');
     else if (state.level === 'galaxy') enterLevel('localgroup');
     else if (state.level === 'localgroup') enterLevel('virgo');
     else if (state.level === 'virgo') goCosmic();
@@ -4414,6 +4572,11 @@
     }
   }
 
+  function renderBranch(level) {
+    drawCloud('localBg', 0.42, 1.0);
+    drawCloud(`branch_${level}`, 1.0, 1.05);
+  }
+
   function renderVirgo() {
     drawCloud('virgoBg', 0.50, 1.0);
     drawLines('virgoLinks', bufs.virgoLinkCount);
@@ -4643,6 +4806,9 @@
     } else if (state.level === 'localgroup') {
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       renderLocalGroup();
+    } else if (BRANCH_LEVELS[state.level]) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      renderBranch(state.level);
     } else if (state.level === 'galaxy') {
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       renderGalaxy();
@@ -4663,6 +4829,27 @@
     panel.classList.toggle('open', open);
     if (fab) fab.style.display = open ? 'none' : '';
   }
+  function crumbPath(level) {
+    const base = ['cosmic', 'virgo', 'localgroup'];
+    if (BRANCH_LEVELS[level]) return base.concat(level);
+    if (level === 'galaxy') return base.concat('galaxy');
+    if (level === 'solar') return base.concat('galaxy', 'solar');
+    if (level === 'virgo') return ['cosmic', 'virgo'];
+    return base;
+  }
+
+  function renderDetailCrumbs() {
+    const host = $('#detailCrumbs');
+    if (!host) return;
+    const names = { cosmic: '宇宙网', virgo: '室女座超星系团', localgroup: '本星系群', galaxy: '银河系', solar: '太阳系' };
+    for (const k of Object.keys(BRANCH_LEVELS)) names[k] = BRANCH_LEVELS[k].title;
+    const path = crumbPath(state.level);
+    host.innerHTML = path.map((level, i) => {
+      const on = level === state.level ? ' class="on"' : '';
+      return `<button data-dlevel="${level}"${on}>${names[level]}</button>` + (i < path.length - 1 ? '<i>/</i>' : '');
+    }).join('');
+  }
+
   function setLevelUI() {
     const cfg = LEVELS[state.level];
     root.dataset.level = state.level;
@@ -4678,9 +4865,7 @@
     $('#dStatBLabel').textContent = cfg.stats[1][1];
     $('#dStatC').textContent = cfg.stats[2][0];
     $('#dStatCLabel').textContent = cfg.stats[2][1];
-    document.querySelectorAll('#detailCrumbs button').forEach((b) => {
-      b.classList.toggle('on', b.dataset.dlevel === state.level);
-    });
+    renderDetailCrumbs();
     infoCard.hidden = true;
     setPanel(false);
   }
@@ -4691,12 +4876,13 @@
     if (state.focus !== null) clearPlanetFocus();
     state.level = level;
     const c = activeCam();
-    const mobileScale = W < 900 ? (level === 'galaxy' ? 1.95 : 1.9) : 1;
+    const mobileScale = W < 900 ? (BRANCH_LEVELS[level] ? 1.30 : (level === 'galaxy' ? 1.95 : 1.9)) : 1;
     const defR = c.def.radius * mobileScale;
     c.theta = c.def.theta - (intro ? 0.12 : 0);
     c.phi = c.def.phi + (intro ? 0.08 : 0);
     c.radius = defR * (intro ? 1.55 : 1);
-    const homeTarget = level === 'virgo' ? VIRGO_VIEW_TARGET.slice() :
+    const homeTarget = BRANCH_LEVELS[level] ? BRANCH_LEVELS[level].target.slice() :
+      level === 'virgo' ? VIRGO_VIEW_TARGET.slice() :
       level === 'localgroup' ? LOCAL_GROUP_VIEW_TARGET.slice() : [0, 0, 0];
     c.target = homeTarget;
     c.desired = {
@@ -4726,7 +4912,15 @@
       return;
     }
     const c = activeCam();
-    if (level === 'solar' && state.level === 'galaxy') {
+    if (BRANCH_LEVELS[level] && state.level === 'localgroup') {
+      c.desired.target = BRANCH_LEVELS[level].target.slice();
+      c.desired.radius = cams[level].def.radius;
+      holdUntil = 0;
+    } else if (level === 'localgroup' && BRANCH_LEVELS[state.level]) {
+      c.desired.target = LOCAL_GROUP_VIEW_TARGET.slice();
+      c.desired.radius = cams.localgroup.def.radius;
+      holdUntil = 0;
+    } else if (level === 'solar' && state.level === 'galaxy') {
       c.desired.target = [SUN[0], SUN[1], SUN[2]];
       c.desired.radius = 2.1;
       holdUntil = 0;
@@ -4750,7 +4944,7 @@
       c.desired.target = [0, 0, 0];
       c.desired.radius = Math.max(4.5, c.radius * 0.20);
       holdUntil = 0;
-    } else if (level === 'virgo' && state.level === 'localgroup') {
+    } else if (level === 'virgo' && (state.level === 'localgroup' || BRANCH_LEVELS[state.level])) {
       c.desired.target = [0, 0, 0];
       c.desired.radius = 18;
       holdUntil = 0;
@@ -4759,9 +4953,10 @@
       c.desired.radius = Math.max(80, c.radius * 0.72);
       holdUntil = 0;
     }
-    const label = level === 'solar' ? '进入太阳系' :
+    const label = BRANCH_LEVELS[level] ? `进入${BRANCH_LEVELS[level].title}` :
+      level === 'solar' ? '进入太阳系' :
       level === 'galaxy' ? (state.level === 'solar' ? '返回银河系' : '进入银河系') :
-      level === 'localgroup' ? (state.level === 'galaxy' ? '返回本星系群' : '进入本星系群') :
+      level === 'localgroup' ? (BRANCH_LEVELS[state.level] ? '返回本星系群' : (state.level === 'galaxy' ? '返回本星系群' : '进入本星系群')) :
       level === 'virgo' ? (state.level === 'localgroup' ? '返回室女座超星系团' : '进入室女座超星系团') :
       '切换层级';
     Warp.play(label, () => switchLevel(level, true));
@@ -4886,6 +5081,7 @@
     $('#dEnterLocalGroup').addEventListener('click', () => enterLevel('localgroup'));
     $('#dEnterGalaxy').addEventListener('click', () => enterLevel('galaxy'));
     $('#dBackLocalGroup').addEventListener('click', () => enterLevel('localgroup'));
+    $('#dBackLocalGroupBranch').addEventListener('click', () => enterLevel('localgroup'));
     $('#dBackVirgo').addEventListener('click', () => enterLevel('virgo'));
     $('#dBackGalaxy').addEventListener('click', () => enterLevel('galaxy'));
     $('#detailPanelClose').addEventListener('click', () => setPanel(false));
@@ -4931,13 +5127,13 @@
       });
     }
 
-    document.querySelectorAll('#detailCrumbs button').forEach((b) => {
-      b.addEventListener('click', () => {
-        const level = b.dataset.dlevel;
-        if (level === 'cosmic') goCosmic();
-        else if (level === 'solar' && state.focus !== null) exitPlanetFocus();
-        else if (level !== state.level) enterLevel(level);
-      });
+    $('#detailCrumbs').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-dlevel]');
+      if (!b) return;
+      const level = b.dataset.dlevel;
+      if (level === 'cosmic') goCosmic();
+      else if (level === 'solar' && state.focus !== null) exitPlanetFocus();
+      else if (level !== state.level) enterLevel(level);
     });
 
     window.addEventListener('keydown', (e) => {

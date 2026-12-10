@@ -1109,6 +1109,27 @@ body.detail-open > .loader {
 .detail-root[data-level="solar"] .detail-virgo-only,
 .detail-root[data-level="solar"] .detail-localgroup-only,
 .detail-root[data-level="solar"] .detail-galaxy-only { display: none !important; }
+.detail-branch-only { display: none !important; }
+.detail-root[data-level="m31"] .detail-branch-only,
+.detail-root[data-level="m33"] .detail-branch-only,
+.detail-root[data-level="lmc"] .detail-branch-only,
+.detail-root[data-level="smc"] .detail-branch-only { display: inline-flex !important; }
+.detail-root[data-level="m31"] .detail-virgo-only,
+.detail-root[data-level="m31"] .detail-localgroup-only,
+.detail-root[data-level="m31"] .detail-galaxy-only,
+.detail-root[data-level="m31"] .detail-solar-only,
+.detail-root[data-level="m33"] .detail-virgo-only,
+.detail-root[data-level="m33"] .detail-localgroup-only,
+.detail-root[data-level="m33"] .detail-galaxy-only,
+.detail-root[data-level="m33"] .detail-solar-only,
+.detail-root[data-level="lmc"] .detail-virgo-only,
+.detail-root[data-level="lmc"] .detail-localgroup-only,
+.detail-root[data-level="lmc"] .detail-galaxy-only,
+.detail-root[data-level="lmc"] .detail-solar-only,
+.detail-root[data-level="smc"] .detail-virgo-only,
+.detail-root[data-level="smc"] .detail-localgroup-only,
+.detail-root[data-level="smc"] .detail-galaxy-only,
+.detail-root[data-level="smc"] .detail-solar-only { display: none !important; }
 
 .label .dot { background: var(--dot, #7dd3fc); }
 .label.sun {
