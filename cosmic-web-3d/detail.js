@@ -331,6 +331,26 @@
   /* ---------------- galaxy model ---------------- */
   const GAL_R = 15.5;
   const SUN = [8.2, 0, 0.02];
+  const GLOBULARS = [
+    {
+      id: 'm13',
+      zh: 'M13',
+      en: '武仙座球状星团',
+      pos: [5.44, 4.60, 4.65],
+      sub: '~2.2 万光年 · 球状星团',
+      meta: '银河系银晕 · 约 30 万颗恒星',
+      blurb: 'M13 是北天最明亮的球状星团之一，位于武仙座方向，距离地球约 2.2 万光年，包含数十万颗老年恒星。',
+    },
+    {
+      id: 'm5',
+      zh: 'M5',
+      en: '巨蛇座球状星团',
+      pos: [3.08, 0.35, 5.47],
+      sub: '~2.45 万光年 · 球状星团',
+      meta: '银河系银晕 · 古老球状星团',
+      blurb: 'M5 是巨蛇座中的明亮球状星团，距离地球约 2.45 万光年，是银河系最古老的球状星团之一。',
+    },
+  ];
   const BAR_ANGLE = 0.42;
   const ARM_PITCH = 0.21;
   const ARM_START = 4.0;
@@ -830,13 +850,18 @@
       add(r * st * Math.cos(ph), r * st * Math.sin(ph), r * ct,
         [0.85 + rand() * 0.1, 0.62 + rand() * 0.1, 0.45 + rand() * 0.1], 0.018 + rand() * 0.025);
     }
-    for (let i = 0; i < 110; i++) {
-      const r = 7 + 15 * Math.pow(rand(), 0.5);
-      const ct = rand() * 2 - 1;
-      const st = Math.sqrt(1 - ct * ct);
-      const ph = rand() * TAU;
-      add(r * st * Math.cos(ph), r * st * Math.sin(ph), r * ct,
-        [1.0, 0.82, 0.56], 0.1 + rand() * 0.1);
+    for (let i = 0; i < 260; i++) {
+      const g = GLOBULARS[i % GLOBULARS.length];
+      const rr = 0.16 + rand() * 0.24;
+      const a = rand() * TAU;
+      const b = Math.acos(rand() * 2 - 1);
+      add(
+        g.pos[0] + rr * Math.sin(b) * Math.cos(a),
+        g.pos[1] + rr * Math.sin(b) * Math.sin(a),
+        g.pos[2] + rr * Math.cos(b) * 0.65,
+        [1.0, 0.86 + rand() * 0.08, 0.62 + rand() * 0.10],
+        0.055 + rand() * 0.065
+      );
     }
 
     // HII complexes, concentrated in the two dominant arms
@@ -2934,6 +2959,10 @@
         enterTo: 'solar', flip: true, meta: '猎户臂 · 本星系群',
         blurb: '太阳位于猎户臂（本地臂）上，距离银河系中心约 8.2 千秒差距（约 2.7 万光年）。双击这里进入太阳系。',
       },
+      ...GLOBULARS.map((g, i) => ({
+        zh: g.zh, en: g.en, pos: g.pos, sub: g.sub, kind: 'core',
+        priority: 88 - i * 2, flip: i === 1, meta: g.meta, blurb: g.blurb,
+      })),
     ];
   }
 
