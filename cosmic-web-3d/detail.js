@@ -2667,19 +2667,19 @@
   function localGroupLabels() {
     return [
       {
-        zh: '银河系', en: 'Milky Way', pos: [0, 0.38, 0], sub: '~10 万光年 · 我们所在',
+        zh: '银河系', en: 'Milky Way', pos: [0, 0, 0], sub: '~10 万光年 · 我们所在',
         kind: 'sun', priority: 200, enterTo: 'galaxy',
         meta: '棒旋星系 · 太阳系所在',
         blurb: '银河系是本星系群中质量最大的两个星系之一。双击进入银河系模型。',
       },
       {
-        zh: '仙女座星系', en: 'Andromeda Galaxy', pos: [2.5, 0.62, 0.10], sub: 'M31 · ~250 万光年',
+        zh: '仙女座星系', en: 'Andromeda Galaxy', pos: [2.5, 0.20, 0.10], sub: 'M31 · ~250 万光年',
         kind: 'core', priority: 160, flip: true,
         meta: '本星系群最大成员 · 未来将与银河系合并',
         blurb: '仙女座星系是离银河系最近的大型螺旋星系，直径约 22 万光年，正以约 110 km/s 接近银河系。',
       },
       {
-        zh: '三角座星系', en: 'Triangulum Galaxy', pos: [2.82, -0.92, 0.22], sub: 'M33 · ~270 万光年',
+        zh: '三角座星系', en: 'Triangulum Galaxy', pos: [2.82, -0.48, 0.22], sub: 'M33 · ~270 万光年',
         kind: 'core', priority: 90, flip: true,
         meta: '本星系群第三大星系',
         blurb: '三角座星系是较小的絮状螺旋星系，可能通过引力与仙女座星系相联系。',
@@ -2737,7 +2737,7 @@
   function galaxyLabels() {
     return [
       {
-        zh: '银心', en: 'Galactic Center', pos: [0, 1.35, 0],
+        zh: '银心', en: 'Galactic Center', pos: [0, 0, 0],
         sub: '0 kpc · 人马座 A*', kind: 'center', priority: 120, blackhole: true, flip: true,
         meta: '银河系中心 · 超大质量黑洞',
         blurb: '银河系中心位于人马座方向，隐藏着约 400 万倍太阳质量的超大质量黑洞——人马座 A*。双击进入黑洞档案。',
