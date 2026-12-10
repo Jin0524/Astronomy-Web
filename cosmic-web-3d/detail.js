@@ -2275,15 +2275,52 @@
     varying vec3 vLocal;
     uniform float uTime;
     uniform float uIntensity;
+
+    float hash21(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+    }
+    float vnoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      float a = hash21(i);
+      float b = hash21(i + vec2(1.0, 0.0));
+      float c = hash21(i + vec2(0.0, 1.0));
+      float d = hash21(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+    float fbm(vec2 p) {
+      float v = 0.0;
+      float a = 0.5;
+      for (int i = 0; i < 4; i++) {
+        v += a * vnoise(p);
+        p = p * 2.03 + vec2(17.1, 9.2);
+        a *= 0.5;
+      }
+      return v;
+    }
+
     void main() {
       float ang = atan(vLocal.y, vLocal.x);
-      float swirl = vR * 25.0 + ang * 3.0 + uTime * 0.55;
-      float bands = 0.55 + 0.28 * sin(swirl) + 0.11 * sin(vR * 58.0 - ang * 8.0 - uTime * 0.4);
-      float edge = smoothstep(0.0, 0.07, vR) * (1.0 - smoothstep(0.90, 1.0, vR));
-      float a = edge * (0.16 + 0.56 * bands) * uIntensity;
-      vec3 hot = vec3(1.0, 0.94, 0.78);
-      vec3 warm = vec3(1.0, 0.38, 0.08);
-      vec3 col = mix(warm, hot, clamp(bands * 0.95, 0.0, 1.0));
+      vec2 diskPos = vLocal.xy;
+      vec2 q = diskPos * 5.2 + vec2(uTime * 0.035, uTime * 0.012);
+      vec2 q2 = diskPos * 17.0 + vec2(-uTime * 0.022, uTime * 0.030);
+      float turb = fbm(q);
+      float fine = fbm(q2);
+      float bands = 0.66
+        + 0.10 * sin(vR * 19.0 - 2.0 * ang + uTime * 0.45)
+        + 0.24 * (turb - 0.5)
+        + 0.12 * (fine - 0.5);
+      float hotSpots = smoothstep(0.62, 0.94, turb * 0.72 + fine * 0.38);
+      float edge = smoothstep(0.0, 0.06, vR) * (1.0 - smoothstep(0.88, 1.0, vR));
+      // Approximate relativistic Doppler beaming: approaching side is brighter.
+      float beam = 0.52 + 0.82 * (0.5 + 0.5 * sin(ang + 1.7));
+      float innerHeat = pow(1.0 - vR, 1.3);
+      float a = edge * (0.20 + 0.78 * bands + 0.38 * hotSpots) * uIntensity * beam * (0.82 + 0.30 * innerHeat);
+      vec3 warm = vec3(1.0, 0.17, 0.008);
+      vec3 hot = vec3(1.0, 0.80, 0.48);
+      vec3 col = mix(warm, hot, clamp(bands * 1.10 + hotSpots * 0.34, 0.0, 1.0));
+      col += vec3(1.0, 0.48, 0.12) * innerHeat * 0.24;
       gl_FragColor = vec4(col, a);
     }`;
   const FS_CLOUD = `
@@ -2358,6 +2395,8 @@
       bufs.bhPhotonRadius = makeBuffer(bhPhoton.radius);
       bufs.bhPhotonIdx = makeIndexBuffer(bhPhoton.idx);
       bufs.bhPhotonCount = bhPhoton.count;
+
+      bufs.bhGlow = makeBuffer(new Float32Array(6 * 9));
 
       bufs.moonOrbits = makeBuffer(new Float32Array(5 * 96 * 2 * 7));
       bufs.moonOrbitCount = 0;
@@ -3393,7 +3432,7 @@
     $('#planetKicker').textContent = 'SMBH · 银河系中心';
     $('#planetName').textContent = '人马座 A*';
     $('#planetEn').textContent = 'SAGITTARIUS A*';
-    $('#planetBlurb').textContent = '银河系中心的超大质量黑洞，质量约为太阳的 430 万倍。它本身不发光，周围炽热的吸积流和光子环让它被事件视界望远镜“看见”。';
+    $('#planetBlurb').textContent = '银河系中心的超大质量黑洞，质量约为太阳的 430 万倍。事件视界本身不发光，周围炽热的吸积流、光子环和相对论性喷流让它在射电、X 射线与近红外波段可见。';
     $('#planetPhoto').alt = '人马座 A* 黑洞照片';
     const photo = $('#planetPhoto');
     const badge = $('#planetPhotoBadge');
@@ -3418,10 +3457,13 @@
       ['质量', '约 4.3×10⁶ M☉'],
       ['距地球', '约 26,000 光年 / 8.2 kpc'],
       ['事件视界', '约 0.08 AU'],
-      ['观测', '2022 · 事件视界望远镜'],
+      ['阴影直径', '约 52 μas'],
+      ['吸积率', '约 10⁻⁹ M☉/年'],
+      ['观测', 'EHT 2017 / 2022'],
       ['类型', '超大质量黑洞'],
       ['宿主', '银河系'],
       ['状态', '低活跃吸积'],
+      ['喷流', '弱 / 未完全确认'],
     ];
     const factsEl = $('#planetFacts');
     factsEl.innerHTML = '';
@@ -4246,6 +4288,25 @@
     drawSprites('planetAtmo', 6, alpha, prog);
   }
 
+  function drawBHGlow(scale) {
+    const b = bufs.bhGlow;
+    if (!b) return;
+    const corners = [[-1, -1], [1, -1], [-1, 1], [1, -1], [1, 1], [-1, 1]];
+    const size = 2.9 * scale;
+    const arr = new Float32Array(6 * 9);
+    for (let i = 0; i < 6; i++) {
+      const o = i * 9;
+      arr[o] = 0; arr[o + 1] = 0; arr[o + 2] = 0;
+      arr[o + 3] = corners[i][0];
+      arr[o + 4] = corners[i][1];
+      arr[o + 5] = 1.0; arr[o + 6] = 0.34; arr[o + 7] = 0.07;
+      arr[o + 8] = size;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, arr);
+    drawSprites('bhGlow', 6, 0.18);
+  }
+
   function drawBlackHole(scale, intensity) {
     const disk = progs.bhDisk;
     if (!disk) return;
@@ -4260,8 +4321,14 @@
     };
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
-    gl.depthMask(true);
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.disable(gl.DEPTH_TEST);
+    drawBHGlow(scale);
+    gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
+    gl.depthMask(true);
     drawSphere(bh, false, null);
 
     gl.depthMask(false);
