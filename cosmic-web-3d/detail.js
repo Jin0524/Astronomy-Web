@@ -101,7 +101,7 @@
       eyebrow: 'VIRGO SUPERCLUSTER · 110 MILLION LIGHT-YEARS',
       panel: '室女座超星系团控制台',
       scale: '直径 ~1.1 亿光年 · 本星系群',
-      hint: '拖动旋转 · 滚轮缩放 · 点击本星系群进入 · 缩小返回宇宙网',
+      hint: '拖动旋转 · 滚轮缩放 · 双击本星系群标签进入 · 缩小返回宇宙网',
       stats: [['≈100', '星系群 / 团'], ['1.1 亿光年', '超星系团直径'], ['~54 Mly', '本星系群距离']],
     },
     localgroup: {
@@ -109,7 +109,7 @@
       eyebrow: 'LOCAL GROUP · 10 MILLION LIGHT-YEARS',
       panel: '本星系群控制台',
       scale: '直径 ~1000 万光年 · 银河系 / 仙女座',
-      hint: '拖动旋转 · 滚轮缩放 · 点击银河系进入 · 星系盘为示意放大',
+      hint: '拖动旋转 · 滚轮缩放 · 双击银河系标签进入 · 星系盘为示意放大',
       stats: [['~80', '成员星系'], ['~1000 万光年', '本星系群直径'], ['2.5 Mly', '银河—仙女座']],
     },
     galaxy: {
@@ -125,7 +125,7 @@
       eyebrow: 'SOLAR SYSTEM · OUR HOME STAR',
       panel: '太阳系控制台',
       scale: '真实距离与大小比例 · 海王星 30.1 AU',
-      hint: '拖动旋转 · 滚轮朝光标放大 · 缩小返回银河系',
+      hint: '拖动旋转 · 滚轮朝光标放大 · 双击行星标签进入档案 · 缩小返回银河系',
       stats: [['8', '行星'], ['1', '恒星'], ['30.1 AU', '海王星轨道']],
     },
   };
@@ -2668,9 +2668,9 @@
     return [
       {
         zh: '银河系', en: 'Milky Way', pos: [0, 0.38, 0], sub: '~10 万光年 · 我们所在',
-        kind: 'sun', priority: 200, enterTo: 'galaxy', enterOnClick: true,
+        kind: 'sun', priority: 200, enterTo: 'galaxy',
         meta: '棒旋星系 · 太阳系所在',
-        blurb: '银河系是本星系群中质量最大的两个星系之一。点击进入银河系模型。',
+        blurb: '银河系是本星系群中质量最大的两个星系之一。双击进入银河系模型。',
       },
       {
         zh: '仙女座星系', en: 'Andromeda Galaxy', pos: [2.5, 0.62, 0.10], sub: 'M31 · ~250 万光年',
@@ -2697,9 +2697,9 @@
       },
       {
         zh: '本星系群', en: 'Local Group', pos: VIRGO_LOCAL, sub: '~54 Mly · 银河系所在',
-        kind: 'sun', priority: 190, enterTo: 'localgroup', enterOnClick: true, flip: true,
+        kind: 'sun', priority: 190, enterTo: 'localgroup', flip: true,
         meta: '银河系 · 仙女座星系 · 约 80 个成员',
-        blurb: '本星系群是室女座超星系团的一个外围成员，包含银河系、仙女座星系和约 80 个较小星系。点击进入本星系群。',
+        blurb: '本星系群是室女座超星系团的一个外围成员，包含银河系、仙女座星系和约 80 个较小星系。双击进入本星系群。',
       },
       {
         zh: 'M87', en: 'Virgo A', pos: [2.5, 2.2, 1.0], sub: '~53 Mly · 巨椭圆星系',
@@ -2740,7 +2740,7 @@
         zh: '银心', en: 'Galactic Center', pos: [0, 1.35, 0],
         sub: '0 kpc · 人马座 A*', kind: 'center', priority: 120, blackhole: true, flip: true,
         meta: '银河系中心 · 超大质量黑洞',
-        blurb: '银河系中心位于人马座方向，隐藏着约 400 万倍太阳质量的超大质量黑洞——人马座 A*。点击进入黑洞档案。',
+        blurb: '银河系中心位于人马座方向，隐藏着约 400 万倍太阳质量的超大质量黑洞——人马座 A*。双击进入黑洞档案。',
       },
       {
         zh: '棒状核球', en: 'Central Bar', pos: [Math.cos(BAR_ANGLE) * 2.8, Math.sin(BAR_ANGLE) * 2.8, 0],
@@ -2843,41 +2843,35 @@
     if (item.enterTo) {
       const em = document.createElement('em');
       em.className = 'enter-tip';
-      em.textContent = item.enterOnClick ? '点击进入 ↗' : '双击进入 ↗';
+      em.textContent = '双击进入 ↗';
       txt.appendChild(em);
     } else if (item.blackhole) {
       const em = document.createElement('em');
       em.className = 'enter-tip';
-      em.textContent = '点击进入 ↗';
+      em.textContent = '双击进入 ↗';
       txt.appendChild(em);
     } else if (item.planetIndex != null) {
       const em = document.createElement('em');
       em.className = 'enter-tip';
-      em.textContent = '点击放大 ↗';
+      em.textContent = '双击放大 ↗';
       txt.appendChild(em);
     }
     el.appendChild(dot);
     el.appendChild(txt);
     el.addEventListener('click', (ev) => {
       ev.stopPropagation();
-      if (item.blackhole) {
-        focusBlackHole();
-        return;
-      }
-      if (item.planetIndex != null) {
-        focusPlanet(item.planetIndex);
-        return;
-      }
-      if (item.enterOnClick && item.enterTo) {
-        enterLevel(item.enterTo);
-        return;
-      }
       openDetailInfo(item);
     });
-    if (item.enterTo) {
+    if (item.enterTo || item.blackhole || item.planetIndex != null) {
       el.addEventListener('dblclick', (ev) => {
         ev.stopPropagation();
-        enterLevel(item.enterTo);
+        if (item.blackhole) {
+          focusBlackHole();
+        } else if (item.planetIndex != null) {
+          focusPlanet(item.planetIndex);
+        } else {
+          enterLevel(item.enterTo);
+        }
       });
     }
     labelLayer.appendChild(el);
@@ -2912,7 +2906,8 @@
   }
 
   function updateDetailLabels() {
-    if (!state.labels || !state.open || state.focus !== null) {
+    const ghost = !state.labels;
+    if (!state.open || state.focus !== null) {
       for (const l of labels) l.el.style.display = 'none';
       return;
     }
@@ -2991,6 +2986,7 @@
       }
       placed.push({ x: chosen.left - 8, y: chosen.y - h / 2 - 3, w: w + 16, h: h + 8 });
       l.el.style.display = 'block';
+      l.el.classList.toggle('ghost', ghost);
       l.el.classList.toggle('flip', flip);
       l.el.classList.toggle('edge', edge);
       const actualW = l.el.offsetWidth || w;
@@ -3616,8 +3612,11 @@
       el.type = 'button';
       el.className = 'moon-label';
       el.textContent = (m.name || '').split(' ')[0];
-      el.title = m.name;
-      el.addEventListener('click', () => focusMoon(state.focus, mi));
+      el.title = m.name + ' · 双击聚焦';
+      el.addEventListener('dblclick', (ev) => {
+        ev.stopPropagation();
+        focusMoon(state.focus, mi);
+      });
       host.appendChild(el);
       return el;
     });
@@ -3636,17 +3635,16 @@
   function setMoonLabels(on) {
     state.moonLabels = !!on;
     syncMoonLabelButtons();
-    if (!state.moonLabels) {
-      for (const el of moonLabelEls) el.style.display = 'none';
-    }
+    for (const el of moonLabelEls) el.classList.toggle('ghost', !state.moonLabels);
   }
 
   function updateMoonLabels() {
     if (!moonLabelEls.length) return;
-    if (!state.moonLabels || !state.open || state.level !== 'solar' || state.focus === null || moonFocus) {
+    if (!state.open || state.level !== 'solar' || state.focus === null || moonFocus) {
       for (const el of moonLabelEls) el.style.display = 'none';
       return;
     }
+    const ghost = !state.moonLabels;
     const p = PLANETS[state.focus];
     const panelRect = W > 900 ? panel.getBoundingClientRect() : null;
     for (let i = 0; i < moonLabelEls.length; i++) {
@@ -3661,6 +3659,7 @@
         continue;
       }
       el.style.display = 'block';
+      el.classList.toggle('ghost', ghost);
       el.style.left = `${q.x.toFixed(1)}px`;
       el.style.top = `${q.y.toFixed(1)}px`;
     }
@@ -4030,19 +4029,24 @@
     hideHint();
   }, { passive: false });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('click', (e) => {
+  canvas.addEventListener('dblclick', (e) => {
+    if (performance.now() - downT > 550) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) return;
     if (state.level === 'galaxy' && !blackHoleFocus) {
-      if (performance.now() - downT > 550) return;
-      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) return;
       const bh = projectPoint([0, 0, 0]);
-      if (bh && Math.hypot(e.clientX - bh.x, e.clientY - bh.y) < 70) focusBlackHole();
+      if (bh && Math.hypot(e.clientX - bh.x, e.clientY - bh.y) < 70) {
+        focusBlackHole();
+        return;
+      }
+      const p = projectPoint(SUN);
+      if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 80) {
+        enterLevel('solar');
+      }
       return;
     }
     if (state.level !== 'solar') return;
     if (state.focus !== null) {
       if (moonFocus) return;
-      if (performance.now() - downT > 550) return;
-      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) return;
       const p = PLANETS[state.focus];
       let bestMoon = -1;
       let bestMoonDist = 26;
@@ -4058,8 +4062,6 @@
       if (bestMoon >= 0) focusMoon(state.focus, bestMoon);
       return;
     }
-    if (performance.now() - downT > 550) return;
-    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) return;
     let best = -1;
     let bestD = 30;
     for (let i = 0; i < PLANETS.length; i++) {
@@ -4072,13 +4074,6 @@
       }
     }
     if (best >= 0) focusPlanet(best);
-  });
-  canvas.addEventListener('dblclick', (e) => {
-    if (state.level !== 'galaxy') return;
-    const p = projectPoint(SUN);
-    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 80) {
-      enterLevel('solar');
-    }
   });
 
   /* ---------------- rendering ---------------- */
@@ -4833,9 +4828,6 @@
         if (key === 'rotate') state.rotate = !state.rotate;
         if (key === 'orbits') state.orbits = !state.orbits;
         btn.classList.toggle('on', !!state[key]);
-        if (key === 'labels' && !state.labels) {
-          for (const l of labels) l.el.style.display = 'none';
-        }
         if (key === 'rotate') holdUntil = 0;
       });
     });

@@ -858,17 +858,13 @@
     if (item.enterTo) {
       const em = document.createElement('em');
       em.className = 'enter-tip';
-      em.textContent = item.enterOnClick ? '点击进入 ↗' : '双击进入 ↗';
+      em.textContent = '双击进入 ↗';
       txt.appendChild(em);
     }
     el.appendChild(dot);
     el.appendChild(txt);
     el.addEventListener('click', (ev) => {
       ev.stopPropagation();
-      if (item.enterOnClick && item.enterTo) {
-        enterDetail(item.enterTo);
-        return;
-      }
       focusLabel(item);
     });
     if (item.enterTo) {
@@ -897,7 +893,7 @@
         major: true,
         blurb: s.blurb,
         enterTo: isVirgo ? 'virgo' : null,
-        enterOnClick: isVirgo,
+        enterOnClick: false,
         priority: isVirgo ? 210 : 100 - s.d * 0.02,
       });
     }
@@ -944,10 +940,7 @@
   }
 
   function updateLabels() {
-    if (!state.showLabels) {
-      for (const l of labels) l.el.style.display = 'none';
-      return;
-    }
+    const ghost = !state.showLabels;
     if (W <= 900 && panelEl.classList.contains('open')) {
       for (const l of labels) l.el.style.display = 'none';
       return;
@@ -1011,6 +1004,7 @@
       }
       placed.push(chosen.rect);
       l.el.style.display = 'block';
+      l.el.classList.toggle('ghost', ghost);
       l.el.classList.toggle('flip', flip);
       const actualW = l.el.offsetWidth || w;
       l.w = actualW;
@@ -1377,9 +1371,6 @@
         const map = { labels: 'showLabels', grid: 'showGrid', real: 'showReal', rotate: 'autoRotate' };
         state[map[key]] = !state[map[key]];
         btn.classList.toggle('on', state[map[key]]);
-        if (key === 'labels' && !state.showLabels) {
-          for (const l of labels) l.el.style.display = 'none';
-        }
         if (key === 'rotate') holdUntil = 0;
       });
     });

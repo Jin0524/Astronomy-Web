@@ -614,6 +614,9 @@ input[type="range"]::-moz-range-thumb {
 .label.flip .txt { text-align: right; }
 .label.edge { border-color: rgba(103, 232, 249, 0.32); }
 .label.edge .dot { box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.13), 0 0 9px rgba(103, 232, 249, 0.45); }
+/* Hidden labels stay in place as invisible hit targets. */
+.label.ghost { opacity: 0 !important; }
+.moon-label.ghost { opacity: 0 !important; }
 
 /* ---------- info card ---------- */
 .info-card {
