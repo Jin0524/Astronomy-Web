@@ -4059,6 +4059,7 @@
     if (now - lastCanvasClick > 650 || !sameSpot) {
       const hit = detailLabelAt(e.clientX, e.clientY);
       if (hit) openDetailInfo(hit);
+      else infoCard.hidden = true;
       lastCanvasClick = now;
       lastCanvasX = e.clientX;
       lastCanvasY = e.clientY;

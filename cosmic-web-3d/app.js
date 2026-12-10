@@ -1281,6 +1281,11 @@
   }
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('click', (e) => {
+    if (performance.now() - downT > 550) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) return;
+    infoCard.hidden = true;
+  });
   canvas.addEventListener('pointerleave', (e) => {
     if (pointers.size === 0) {
       dragging = false;
