@@ -556,6 +556,13 @@ input[type="range"]::-moz-range-thumb {
   backdrop-filter: blur(6px);
 }
 .label:hover { background: linear-gradient(90deg, rgba(12, 32, 54, 0.9), rgba(8, 20, 38, 0.25)); }
+/* Slightly larger invisible hit area around each label. */
+.label::before {
+  content: "";
+  position: absolute;
+  inset: -6px -8px;
+  pointer-events: auto;
+}
 .label .dot {
   width: 5px; height: 5px;
   flex: 0 0 auto;

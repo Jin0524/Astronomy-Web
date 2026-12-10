@@ -4032,7 +4032,7 @@
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   function detailLabelAt(x, y) {
     let best = null;
-    let bestD = 44;
+    let bestD = 58;
     for (const l of labels) {
       const p = projectPoint(l.pos);
       if (!p) continue;
@@ -4044,7 +4044,7 @@
     }
     if (!best && state.level === 'galaxy') {
       const bh = projectPoint([0, 0, 0]);
-      if (bh && Math.hypot(x - bh.x, y - bh.y) < 45) {
+      if (bh && Math.hypot(x - bh.x, y - bh.y) < 60) {
         best = labels.find((l) => l.blackhole) || null;
       }
     }
