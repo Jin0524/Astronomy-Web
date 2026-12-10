@@ -2858,27 +2858,30 @@
     }
     el.appendChild(dot);
     el.appendChild(txt);
-    el.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      openDetailInfo(item);
-    });
-    if (item.enterTo || item.blackhole || item.planetIndex != null) {
-      el.addEventListener('dblclick', (ev) => {
-        ev.stopPropagation();
-        if (item.blackhole) {
-          focusBlackHole();
-        } else if (item.planetIndex != null) {
-          focusPlanet(item.planetIndex);
-        } else {
-          enterLevel(item.enterTo);
-        }
-      });
-    }
+    const action = item.blackhole ? () => focusBlackHole() :
+      item.planetIndex != null ? () => focusPlanet(item.planetIndex) :
+      item.enterTo ? () => enterLevel(item.enterTo) : null;
+    bindDoubleActivate(el, action, () => openDetailInfo(item));
     labelLayer.appendChild(el);
     item.el = el;
     item.w = 0;
     item.h = 0;
     return item;
+  }
+
+  function bindDoubleActivate(el, action, singleAction) {
+    let last = 0;
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const now = performance.now();
+      if (now - last <= 650) {
+        last = 0;
+        if (action) action();
+        return;
+      }
+      last = now;
+      if (singleAction) singleAction();
+    });
   }
 
   function buildLabelsForLevel() {
@@ -3613,10 +3616,7 @@
       el.className = 'moon-label';
       el.textContent = (m.name || '').split(' ')[0];
       el.title = m.name + ' · 双击聚焦';
-      el.addEventListener('dblclick', (ev) => {
-        ev.stopPropagation();
-        focusMoon(state.focus, mi);
-      });
+      bindDoubleActivate(el, () => focusMoon(state.focus, mi), null);
       host.appendChild(el);
       return el;
     });
@@ -3928,6 +3928,7 @@
   let pointers = new Map();
   let pinchStart = 0, pinchRadius = 0;
   let downX = 0, downY = 0, downT = 0;
+  let lastCanvasClick = 0, lastCanvasX = 0, lastCanvasY = 0;
 
   canvas.addEventListener('pointerdown', (e) => {
     downX = e.clientX;
@@ -4029,9 +4030,32 @@
     hideHint();
   }, { passive: false });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('dblclick', (e) => {
+  canvas.addEventListener('click', (e) => {
     if (performance.now() - downT > 550) return;
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) return;
+    const now = performance.now();
+    const sameSpot = Math.hypot(e.clientX - lastCanvasX, e.clientY - lastCanvasY) < 18;
+    if (now - lastCanvasClick > 650 || !sameSpot) {
+      lastCanvasClick = now;
+      lastCanvasX = e.clientX;
+      lastCanvasY = e.clientY;
+      return;
+    }
+    lastCanvasClick = 0;
+    if (state.level === 'localgroup') {
+      const mw = projectPoint(LOCAL_GROUP_MEMBERS.mw);
+      if (mw && Math.hypot(e.clientX - mw.x, e.clientY - mw.y) < 85) {
+        enterLevel('galaxy');
+      }
+      return;
+    }
+    if (state.level === 'virgo') {
+      const lg = projectPoint(VIRGO_LOCAL);
+      if (lg && Math.hypot(e.clientX - lg.x, e.clientY - lg.y) < 65) {
+        enterLevel('localgroup');
+      }
+      return;
+    }
     if (state.level === 'galaxy' && !blackHoleFocus) {
       const bh = projectPoint([0, 0, 0]);
       if (bh && Math.hypot(e.clientX - bh.x, e.clientY - bh.y) < 70) {

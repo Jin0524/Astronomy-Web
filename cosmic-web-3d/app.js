@@ -863,20 +863,29 @@
     }
     el.appendChild(dot);
     el.appendChild(txt);
-    el.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      focusLabel(item);
-    });
-    if (item.enterTo) {
-      el.addEventListener('dblclick', (ev) => {
-        ev.stopPropagation();
-        enterDetail(item.enterTo);
-      });
-    }
+    bindDoubleActivate(el,
+      item.enterTo ? () => enterDetail(item.enterTo) : null,
+      () => focusLabel(item)
+    );
     labelLayer.appendChild(el);
     item.el = el;
     item.w = 0;
     item.h = 0;
+  }
+
+  function bindDoubleActivate(el, action, singleAction) {
+    let last = 0;
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const now = performance.now();
+      if (now - last <= 650) {
+        last = 0;
+        if (action) action();
+        return;
+      }
+      last = now;
+      if (singleAction) singleAction();
+    });
   }
 
   function buildLabels() {
