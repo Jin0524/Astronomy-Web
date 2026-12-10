@@ -1044,7 +1044,6 @@
     $('#infoBlurb').textContent = item.blurb || '';
     infoCard.hidden = false;
     clearTimeout(openInfo._t);
-    openInfo._t = setTimeout(() => { infoCard.hidden = true; }, 14000);
   }
   $('#infoClose').addEventListener('click', () => { infoCard.hidden = true; });
 

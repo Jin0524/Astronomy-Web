@@ -4030,12 +4030,35 @@
     hideHint();
   }, { passive: false });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  function detailLabelAt(x, y) {
+    let best = null;
+    let bestD = 44;
+    for (const l of labels) {
+      const p = projectPoint(l.pos);
+      if (!p) continue;
+      const d = Math.hypot(x - p.x, y - p.y);
+      if (d < bestD) {
+        bestD = d;
+        best = l;
+      }
+    }
+    if (!best && state.level === 'galaxy') {
+      const bh = projectPoint([0, 0, 0]);
+      if (bh && Math.hypot(x - bh.x, y - bh.y) < 45) {
+        best = labels.find((l) => l.blackhole) || null;
+      }
+    }
+    return best;
+  }
+
   canvas.addEventListener('click', (e) => {
     if (performance.now() - downT > 550) return;
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) return;
     const now = performance.now();
     const sameSpot = Math.hypot(e.clientX - lastCanvasX, e.clientY - lastCanvasY) < 18;
     if (now - lastCanvasClick > 650 || !sameSpot) {
+      const hit = detailLabelAt(e.clientX, e.clientY);
+      if (hit) openDetailInfo(hit);
       lastCanvasClick = now;
       lastCanvasX = e.clientX;
       lastCanvasY = e.clientY;
