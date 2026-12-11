@@ -17,7 +17,8 @@
   const DEG = Math.PI / 180;
   const RAD = 180 / Math.PI;
   const MAX_R = 1000;
-  const RENDER_R = 1002;
+  const UNIVERSE_R = 46500;
+  const RENDER_R = UNIVERSE_R;
   const $ = (sel) => document.querySelector(sel);
 
   const canvas = $('#gl');
@@ -108,6 +109,51 @@
     }
     return { ...s, d, p: [x, y, z] };
   });
+
+  // Indices of the largest-scale structures are approximate; the labels and
+  // distances are real catalogue values, the point field is a visual model.
+  const LARGE_STRUCTURES = [
+    {
+      zh: '史隆长城', en: 'Sloan Great Wall', ra: 15.0, dec: 5, d: 1000, size: 260,
+      color: [1.0, 0.82, 0.42],
+      blurb: '史隆长城是斯隆数字巡天发现的最巨大纤维状结构之一，延伸约 13.8 亿光年。',
+    },
+    {
+      zh: '武仙-北冕座长城', en: 'Hercules–Corona Borealis Great Wall', ra: 17.0, dec: 27, d: 10000, size: 2800,
+      color: [1.0, 0.74, 0.36],
+      blurb: '位于武仙座与北冕座方向，是已知最大的宇宙大尺度结构之一，跨度可达约 100 亿光年。',
+    },
+    {
+      zh: 'BOSS 长城', en: 'BOSS Great Wall', ra: 13.0, dec: 30, d: 6500, size: 1800,
+      color: [0.92, 0.78, 0.52],
+      blurb: '由重子振荡光谱巡天（BOSS）发现的超大尺度星系壁，延伸约 10 亿光年量级。',
+    },
+    {
+      zh: '夏普力超星系团', en: 'Shapley Supercluster', ra: 13.42, dec: -31, d: 650, size: 120,
+      color: [1.0, 0.86, 0.50],
+      blurb: '本星系群附近质量最大的超星系团之一，位于半人马座方向。',
+    },
+    {
+      zh: '南天墙', en: 'South Pole Wall', ra: 0.5, dec: -30, d: 500, size: 260,
+      color: [0.62, 0.82, 1.0],
+      blurb: '南天方向一条巨大的星系纤维，横跨数亿光年。',
+    },
+    {
+      zh: '牧夫座空洞', en: 'Boötes Void', ra: 14.83, dec: 46, d: 700, size: 230, void: true,
+      color: [0.08, 0.16, 0.30],
+      blurb: '已知最大的空洞之一，直径约 3 亿光年，内部星系极其稀少。',
+    },
+    {
+      zh: '巨型空洞', en: 'Giant Void', ra: 14.0, dec: 5, d: 1300, size: 300, void: true,
+      color: [0.08, 0.16, 0.30],
+      blurb: '位于猎犬座方向的大型空洞，直径约 3 亿光年以上。',
+    },
+  ];
+  const OBSERVABLE_LABEL = {
+    zh: '可观测宇宙边界', en: 'Cosmic Horizon / CMB', d: UNIVERSE_R, p: [0, 0, UNIVERSE_R], size: 0,
+    color: [0.34, 0.58, 1.0],
+    blurb: '可观测宇宙的共动半径约 465 亿光年；更远处是宇宙微波背景，而不是我们能看见的星系。',
+  };
 
   const cloud = { x: [], y: [], z: [], d: [], s: [] };
 
@@ -295,6 +341,121 @@
     }
   }
 
+  /* ---------------- 5. observable-universe web ---------------- */
+  function buildOuterCloud() {
+    const px = [], py = [], pz = [], pd = [], ps = [];
+    const cr = [], cg = [], cb = [];
+    const push = (x, y, z, color, size) => {
+      const d = Math.hypot(x, y, z);
+      if (d < 1100 || d > UNIVERSE_R + 300) return;
+      px.push(x); py.push(y); pz.push(z); pd.push(d); ps.push(size);
+      cr.push(color[0]); cg.push(color[1]); cb.push(color[2]);
+    };
+    const cluster = (center, sigma, n, color, size, sizeJitter) => {
+      for (let i = 0; i < n; i++) {
+        push(
+          center[0] + gauss() * sigma,
+          center[1] + gauss() * sigma,
+          center[2] + gauss() * sigma,
+          color,
+          size * (0.7 + rand() * sizeJitter)
+        );
+      }
+    };
+
+    // Named large-scale structures
+    for (const st of LARGE_STRUCTURES) {
+      const p = radecToXYZ(st.ra, st.dec, st.d);
+      if (!st.void) cluster(p, st.size * 0.24, 620, st.color, 150, 0.9);
+    }
+
+    // Procedural nodes and filaments filling the observable volume
+    const nodes = [];
+    for (let i = 0; i < 150; i++) {
+      const r = 1200 + (UNIVERSE_R - 1200) * Math.cbrt(rand());
+      const ct = rand() * 2 - 1;
+      const st = Math.sqrt(1 - ct * ct);
+      const ph = rand() * TAU;
+      const p = [r * st * Math.cos(ph), r * st * Math.sin(ph), r * ct];
+      const spread = 260 + rand() * 900;
+      nodes.push({ p, spread });
+      cluster(p, spread * 0.22, 220, [1.0, 0.78, 0.40], 130, 1.0);
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      const near = [];
+      for (let j = 0; j < nodes.length; j++) {
+        if (i === j) continue;
+        near.push([j, Math.hypot(
+          nodes[i].p[0] - nodes[j].p[0],
+          nodes[i].p[1] - nodes[j].p[1],
+          nodes[i].p[2] - nodes[j].p[2]
+        )]);
+      }
+      near.sort((a, b) => a[1] - b[1]);
+      for (let k = 0; k < 2; k++) {
+        const j = near[k][0];
+        if (j < i) continue;
+        const A = nodes[i].p, B = nodes[j].p;
+        const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2];
+        const L = Math.hypot(dx, dy, dz) || 1;
+        const n = clamp(Math.round(L / 80), 80, 520);
+        const dir = [dx / L, dy / L, dz / L];
+        const helper = Math.abs(dir[2]) < 0.92 ? [0, 0, 1] : [0, 1, 0];
+        const u = norm3(cross(dir, helper));
+        const v = norm3(cross(dir, u));
+        for (let q = 0; q < n; q++) {
+          const t = (q + rand()) / n;
+          const g1 = gauss() * (40 + L * 0.015);
+          const g2 = gauss() * (20 + L * 0.008);
+          push(
+            A[0] + dx * t + u[0] * g1 + v[0] * g2,
+            A[1] + dy * t + u[1] * g1 + v[1] * g2,
+            A[2] + dz * t + u[2] * g1 + v[2] * g2,
+            [0.30, 0.68, 1.0],
+            70 + rand() * 90
+          );
+        }
+      }
+    }
+
+    // Diffuse field
+    for (let i = 0; i < 22000; i++) {
+      const r = 1200 + (UNIVERSE_R - 1200) * Math.cbrt(rand());
+      const ct = rand() * 2 - 1;
+      const st = Math.sqrt(1 - ct * ct);
+      const ph = rand() * TAU;
+      const c = rand() < 0.55 ? [0.18, 0.36, 0.78] : [0.42, 0.66, 1.0];
+      push(r * st * Math.cos(ph), r * st * Math.sin(ph), r * ct, c, 45 + rand() * 70);
+    }
+
+    // Observable horizon / last-scattering shell
+    for (let i = 0; i < 4200; i++) {
+      const ct = rand() * 2 - 1;
+      const st = Math.sqrt(1 - ct * ct);
+      const ph = rand() * TAU;
+      const r = UNIVERSE_R + (rand() - 0.5) * 380;
+      push(
+        r * st * Math.cos(ph), r * st * Math.sin(ph), r * ct,
+        [0.34, 0.56, 1.0], 75 + rand() * 90
+      );
+    }
+
+    const order = Array.from({ length: px.length }, (_, i) => i)
+      .sort((a, b) => pd[a] - pd[b]);
+    const pos = new Float32Array(px.length * 3);
+    const col = new Float32Array(px.length * 3);
+    const size = new Float32Array(px.length);
+    const dist = new Float32Array(px.length);
+    for (let k = 0; k < order.length; k++) {
+      const i = order[k];
+      pos[k * 3] = px[i]; pos[k * 3 + 1] = py[i]; pos[k * 3 + 2] = pz[i];
+      col[k * 3] = cr[i]; col[k * 3 + 1] = cg[i]; col[k * 3 + 2] = cb[i];
+      size[k] = ps[i];
+      dist[k] = pd[i];
+    }
+    return { pos, col, size, dist, count: size.length };
+  }
+
   /* ---------------- density colouring ---------------- */
   const COLOR_STOPS = [
     [0.00, 0.065, 0.10, 0.29],
@@ -405,6 +566,7 @@
 
   let mainCloud = null;
   let realCloud = null;
+  let outerCloud = null;
 
   /* ---------------- WebGL ---------------- */
   let gl = null;
@@ -644,6 +806,8 @@
     buildMWBuffer();
     uploadCloud(mainCloud, 'main');
     uploadCloud(realCloud, 'real');
+    outerCloud = buildOuterCloud();
+    uploadCloud(outerCloud, 'outer');
   }
 
   function uploadCloud(c, key) {
@@ -787,6 +951,40 @@
     autoRotate: true,
   };
 
+  function syncUniverseRange() {
+    const r = $('#range');
+    if (r) {
+      r.value = String(state.maxDist);
+      const p = (state.maxDist - Number(r.min)) / (Number(r.max) - Number(r.min)) * 100;
+      r.style.setProperty('--p', p + '%');
+    }
+    const rv = $('#rangeVal');
+    if (rv) rv.textContent = (state.maxDist / 100).toFixed(1) + ' 亿光年';
+  }
+
+  function syncMaxDistForCamera() {
+    if (desired.radius <= 2200) return;
+    const md = clamp(desired.radius * 0.465, 1000, UNIVERSE_R);
+    if (md > state.maxDist) {
+      state.maxDist = md;
+      syncUniverseRange();
+      updateCounts();
+    }
+  }
+
+  function updateCounts() {
+    if (!mainCloud) return;
+    const n = upperBound(mainCloud.dist, state.maxDist);
+    const o = outerCloud ? upperBound(outerCloud.dist, state.maxDist) : 0;
+    const r = realCloud ? upperBound(realCloud.dist, state.maxDist) : 0;
+    const countEl = $('#statCount');
+    if (countEl) countEl.textContent = (n + o).toLocaleString('zh-CN');
+    const realEl = $('#statReal');
+    if (realEl) realEl.textContent = r.toLocaleString('zh-CN');
+    const radiusEl = $('#statRadius');
+    if (radiusEl) radiusEl.textContent = (state.maxDist / 100).toFixed(1);
+  }
+
   function updateCamera(dt) {
     if (state.autoRotate && !dragging && performance.now() > holdUntil) {
       desired.theta += dt * 0.036;
@@ -920,6 +1118,18 @@
         priority: l.kind === 'center' ? 200 : l.kind === 'zone' ? 60 : 90,
       });
     }
+    for (const st of LARGE_STRUCTURES) {
+      const p = radecToXYZ(st.ra, st.dec, st.d);
+      items.push({
+        zh: st.zh, en: st.en, pos: p, d: st.d, kind: 'super', major: true,
+        blurb: st.blurb, priority: st.void ? 95 : 120,
+      });
+    }
+    items.push({
+      zh: OBSERVABLE_LABEL.zh, en: OBSERVABLE_LABEL.en,
+      pos: OBSERVABLE_LABEL.p, d: OBSERVABLE_LABEL.d,
+      kind: 'super', major: true, blurb: OBSERVABLE_LABEL.blurb, priority: 130,
+    });
     items.sort((a, b) => b.priority - a.priority);
     for (const it of items) {
       makeLabel(it);
@@ -1083,12 +1293,17 @@
     } else if (item.kind === 'zone') {
       desired.radius = 1500;
     } else {
-      desired.radius = clamp(d * 2.1, 170, 2700);
+      desired.radius = clamp(d * 2.1, 170, 110000);
     }
     if (d > 1) {
       desired.theta = Math.atan2(p[1], p[0]) - 0.38;
       desired.phi = clamp(Math.acos(clamp(p[2] / d, -1, 1)), 0.18, Math.PI - 0.18);
       if (Math.abs(desired.phi - Math.PI / 2) < 0.12) desired.phi = Math.PI / 2 - 0.28;
+    }
+    if (item.d > state.maxDist) {
+      state.maxDist = clamp(item.d + 200, 1000, UNIVERSE_R);
+      syncUniverseRange();
+      updateCounts();
     }
     holdUntil = performance.now() + 7000;
     openInfo(item);
@@ -1103,7 +1318,7 @@
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    mat4Perspective(projMat, 42 * DEG, canvas.width / canvas.height, 1.5, 22000);
+    mat4Perspective(projMat, 42 * DEG, canvas.width / canvas.height, 1.5, 320000);
   }
 
   function drawBackground() {
@@ -1202,6 +1417,9 @@
     const realCount = realCloud ? upperBound(realCloud.dist, state.maxDist) : 0;
 
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    const outerCount = outerCloud ? upperBound(outerCloud.dist, state.maxDist) : 0;
+    const outerAlpha = smoothstep(1050, 2600, state.maxDist) * 0.62 * state.brightness;
+    if (outerCount > 0) drawCloud('outer', outerCount, outerAlpha);
     drawCloud('main', mainCount, 0.66 * state.brightness);
     if (state.showReal) drawCloud('real', realCount, 0.95);
     drawMilkyWay();
@@ -1241,7 +1459,8 @@
       const pts = [...pointers.values()];
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       if (pinchStart > 0) {
-        desired.radius = clamp(pinchRadius * (pinchStart / Math.max(1, d)), 90, 6500);
+        desired.radius = clamp(pinchRadius * (pinchStart / Math.max(1, d)), 90, 180000);
+        syncMaxDistForCamera();
       }
       return;
     }
@@ -1297,7 +1516,8 @@
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     const factor = Math.exp(e.deltaY * 0.0011);
-    desired.radius = clamp(desired.radius * factor, 90, 6500);
+    desired.radius = clamp(desired.radius * factor, 90, 180000);
+    syncMaxDistForCamera();
     holdUntil = performance.now() + 2500;
     hideHint();
   }, { passive: false });
@@ -1307,6 +1527,9 @@
     desired.theta = -0.78;
     desired.phi = 1.05;
     desired.radius = 2240;
+    state.maxDist = 1000;
+    syncUniverseRange();
+    updateCounts();
     holdUntil = 0;
     infoCard.hidden = true;
     document.querySelectorAll('#views button').forEach((b) => {
@@ -1315,20 +1538,30 @@
   }
 
   function setView(kind) {
-    if (kind === 'top') {
+    if (kind === 'universe') {
+      desired.phi = 1.02;
+      desired.theta = -0.78;
+      desired.radius = 110000;
+      state.maxDist = UNIVERSE_R;
+    } else if (kind === 'top') {
       desired.phi = 0.1;
       desired.theta = -Math.PI / 2;
       desired.radius = 2750;
+      state.maxDist = 1000;
     } else if (kind === 'side') {
       desired.phi = Math.PI / 2;
       desired.theta = -Math.PI / 2;
       desired.radius = 2850;
+      state.maxDist = 1000;
     } else {
       desired.phi = 1.05;
       desired.theta = -0.78;
       desired.radius = 2240;
+      state.maxDist = 1000;
     }
     desired.target = [0, 0, 0];
+    syncUniverseRange();
+    updateCounts();
     holdUntil = performance.now() + 1200;
   }
 
@@ -1344,13 +1577,6 @@
     function fillRange(input) {
       const p = (input.value - input.min) / (input.max - input.min) * 100;
       input.style.setProperty('--p', p + '%');
-    }
-    function updateCounts() {
-      const n = upperBound(mainCloud.dist, state.maxDist);
-      const r = realCloud ? upperBound(realCloud.dist, state.maxDist) : 0;
-      $('#statCount').textContent = n.toLocaleString('zh-CN');
-      $('#statReal').textContent = r.toLocaleString('zh-CN');
-      $('#statRadius').textContent = (state.maxDist / 100).toFixed(1);
     }
 
     range.addEventListener('input', () => {
@@ -1467,7 +1693,7 @@
       if (t) t.classList.remove('on');
     }
     const v = q.get('view');
-    if (v === 'top' || v === 'side' || v === 'iso') {
+    if (v === 'top' || v === 'side' || v === 'iso' || v === 'universe') {
       setView(v);
       document.querySelectorAll('#views button').forEach((b) => {
         b.classList.toggle('on', b.dataset.view === v);

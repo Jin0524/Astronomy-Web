@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#04060f" />
-  <title>宇宙网 · 十亿光年 | 3D 星系分布图</title>
-  <link rel="stylesheet" href="styles.css?v=20261210-11" />
+  <title>宇宙网 · 可观宇宙 | 3D 星系分布图</title>
+  <link rel="stylesheet" href="styles.css?v=20261210-15" />
 </head>
 <body>
-  <canvas id="gl" aria-label="以银河系为中心、半径十亿光年的三维宇宙星系分布图"></canvas>
+  <canvas id="gl" aria-label="以银河系为中心、覆盖可观测宇宙的三维宇宙星系分布图"></canvas>
   <div class="vignette" aria-hidden="true"></div>
 
   <div id="labels" aria-hidden="true"></div>
@@ -25,8 +25,8 @@
         </svg>
       </div>
       <div class="brand-text">
-        <h1>宇宙网 <span>·</span> 十亿光年</h1>
-        <p>COSMIC WEB <i>/</i> 1 BILLION LIGHT-YEARS</p>
+        <h1>宇宙网 <span>·</span> 可观宇宙</h1>
+        <p>COSMIC WEB <i>/</i> OBSERVABLE UNIVERSE</p>
       </div>
     </div>
     <div class="top-actions">
@@ -51,8 +51,8 @@
         <label for="range">视界半径</label>
         <output id="rangeVal">10.0 亿光年</output>
       </div>
-      <input type="range" id="range" min="200" max="1000" step="10" value="1000" />
-      <div class="ticks"><span>2 亿</span><span>5 亿</span><span>8 亿</span><span>10 亿</span></div>
+      <input type="range" id="range" min="200" max="46500" step="100" value="1000" />
+      <div class="ticks"><span>10 亿</span><span>100 亿</span><span>300 亿</span><span>465 亿</span></div>
     </div>
 
     <div class="control">
@@ -77,6 +77,7 @@
         <button data-view="iso" class="on">斜视</button>
         <button data-view="side">侧视</button>
         <button data-view="top">俯视</button>
+        <button data-view="universe">可观宇宙</button>
       </div>
     </div>
 
@@ -166,7 +167,7 @@
       <button class="modal-close" data-close-modal aria-label="关闭">&times;</button>
       <div class="modal-kicker">DATA &amp; METHOD</div>
       <h2 id="sourcesTitle">这张图是怎么来的？</h2>
-      <p class="lead">这是一幅<strong>以银河系为中心、半径约 10 亿光年</strong>的三维宇宙网示意图。它把公开天文目录中的超星系团位置，与按大尺度结构规律生成的星系点云结合起来，用于直观展示宇宙网的节点、纤维与空洞。</p>
+      <p class="lead">这是一幅<strong>以银河系为中心、半径约 465 亿光年</strong>的可观测宇宙三维示意图。内层 10 亿光年使用公开超星系团位置与 2MRS 样本，外层延伸到宇宙微波背景尺度，用于展示宇宙网的节点、纤维、空洞与大尺度结构。</p>
 
       <h3>真实数据锚点</h3>
       <ul>
@@ -382,17 +383,21 @@
     <button class="lb-nav lb-next" id="lbNext" aria-label="下一张">&#8250;</button>
   </div>
 
-  <script src="data.js?v=20261210-11"></script>
-  <script src="textures.js?v=20261210-11"></script>
-  <script src="sun_texture.js?v=20261210-11"></script>
-  <script src="moon_texture.js?v=20261210-11"></script>
-  <script src="gallery.js?v=20261210-11"></script>
-  <script src="moon_gallery.js?v=20261210-11"></script>
-  <script src="blackhole_gallery.js?v=20261210-11"></script>
-  <script src="detail.js?v=20261210-11"></script>
-  <script src="app.js?v=20261210-11"></script>
+  <script src="data.js?v=20261210-15"></script>
+  <script src="textures.js?v=20261210-15"></script>
+  <script src="sun_texture.js?v=20261210-15"></script>
+  <script src="moon_texture.js?v=20261210-15"></script>
+  <script src="gallery.js?v=20261210-15"></script>
+  <script src="moon_gallery.js?v=20261210-15"></script>
+  <script src="blackhole_gallery.js?v=20261210-15"></script>
+  <script src="detail.js?v=20261210-15"></script>
+  <script src="app.js?v=20261210-15"></script>
 </body>
 </html>
+
+
+
+
 
 
 

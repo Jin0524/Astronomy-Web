@@ -2620,6 +2620,7 @@
         addGlow([Math.cos(BAR_ANGLE) * i * 1.55, Math.sin(BAR_ANGLE) * i * 1.55, 0], 0.50, [0.78, 0.46, 0.20]);
       }
       addGlow(SUN, 0.85, [1.0, 0.98, 0.84]);
+      for (const g of GLOBULARS) addGlow(g.pos, 0.72, [1.0, 0.82, 0.52]);
       bufs.galaxyGlows = makeBuffer(new Float32Array(verts));
       bufs.galaxyGlowCount = verts.length / 9;
     }
