@@ -4860,18 +4860,18 @@
     if (fab) fab.style.display = open ? 'none' : '';
   }
   function crumbPath(level) {
-    const base = ['cosmic', 'virgo', 'localgroup'];
-    if (BRANCH_LEVELS[level]) return base.concat(level);
-    if (level === 'galaxy') return base.concat('galaxy');
-    if (level === 'solar') return base.concat('galaxy', 'solar');
-    if (level === 'virgo') return ['cosmic', 'virgo'];
-    return base;
+    if (level === 'virgo') return ['cosmic', 'laniakea', 'virgo'];
+    if (level === 'localgroup') return ['cosmic', 'laniakea', 'virgo', 'localgroup'];
+    if (BRANCH_LEVELS[level]) return ['cosmic', 'laniakea', 'virgo', 'localgroup', level];
+    if (level === 'galaxy') return ['cosmic', 'laniakea', 'virgo', 'localgroup', 'galaxy'];
+    if (level === 'solar') return ['cosmic', 'laniakea', 'virgo', 'localgroup', 'galaxy', 'solar'];
+    return ['cosmic', 'laniakea'];
   }
 
   function renderDetailCrumbs() {
     const host = $('#detailCrumbs');
     if (!host) return;
-    const names = { cosmic: '宇宙网', virgo: '室女座超星系团', localgroup: '本星系群', galaxy: '银河系', solar: '太阳系' };
+    const names = { cosmic: '可观测宇宙', laniakea: '拉尼亚凯亚', virgo: '室女座超星系团', localgroup: '本星系群', galaxy: '银河系', solar: '太阳系' };
     for (const k of Object.keys(BRANCH_LEVELS)) names[k] = BRANCH_LEVELS[k].title;
     const path = crumbPath(state.level);
     host.innerHTML = path.map((level, i) => {
@@ -4990,6 +4990,13 @@
       level === 'virgo' ? (state.level === 'localgroup' ? '返回室女座超星系团' : '进入室女座超星系团') :
       '切换层级';
     Warp.play(label, () => switchLevel(level, true));
+  }
+
+  function leaveDetailToStage(stage) {
+    goCosmic();
+    setTimeout(() => {
+      if (window.__COSMIC__) window.__COSMIC__.setStage(stage, true);
+    }, 1300);
   }
 
   function goCosmic() {
@@ -5161,7 +5168,8 @@
       const b = e.target.closest('button[data-dlevel]');
       if (!b) return;
       const level = b.dataset.dlevel;
-      if (level === 'cosmic') goCosmic();
+      if (level === 'cosmic') leaveDetailToStage('universe');
+      else if (level === 'laniakea') leaveDetailToStage('laniakea');
       else if (level === 'solar' && state.focus !== null) exitPlanetFocus();
       else if (level !== state.level) enterLevel(level);
     });

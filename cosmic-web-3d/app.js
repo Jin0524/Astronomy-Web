@@ -366,12 +366,12 @@
     // Named large-scale structures
     for (const st of LARGE_STRUCTURES) {
       const p = radecToXYZ(st.ra, st.dec, st.d);
-      if (!st.void) cluster(p, st.size * 0.24, 620, st.color, 150, 0.9);
+      if (!st.void) cluster(p, st.size * 0.24, 900, st.color, 160, 0.9);
     }
 
     // Procedural nodes and filaments filling the observable volume
     const nodes = [];
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 230; i++) {
       const r = 1200 + (UNIVERSE_R - 1200) * Math.cbrt(rand());
       const ct = rand() * 2 - 1;
       const st = Math.sqrt(1 - ct * ct);
@@ -379,7 +379,7 @@
       const p = [r * st * Math.cos(ph), r * st * Math.sin(ph), r * ct];
       const spread = 260 + rand() * 900;
       nodes.push({ p, spread });
-      cluster(p, spread * 0.22, 220, [1.0, 0.78, 0.40], 130, 1.0);
+      cluster(p, spread * 0.22, 300, [1.0, 0.78, 0.40], 140, 1.0);
     }
     for (let i = 0; i < nodes.length; i++) {
       const near = [];
@@ -392,44 +392,44 @@
         )]);
       }
       near.sort((a, b) => a[1] - b[1]);
-      for (let k = 0; k < 2; k++) {
+      for (let k = 0; k < 3; k++) {
         const j = near[k][0];
         if (j < i) continue;
         const A = nodes[i].p, B = nodes[j].p;
         const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2];
         const L = Math.hypot(dx, dy, dz) || 1;
-        const n = clamp(Math.round(L / 80), 80, 520);
+        const n = clamp(Math.round(L / 60), 120, 700);
         const dir = [dx / L, dy / L, dz / L];
         const helper = Math.abs(dir[2]) < 0.92 ? [0, 0, 1] : [0, 1, 0];
         const u = norm3(cross(dir, helper));
         const v = norm3(cross(dir, u));
         for (let q = 0; q < n; q++) {
           const t = (q + rand()) / n;
-          const g1 = gauss() * (40 + L * 0.015);
-          const g2 = gauss() * (20 + L * 0.008);
+          const g1 = gauss() * (45 + L * 0.018);
+          const g2 = gauss() * (22 + L * 0.009);
           push(
             A[0] + dx * t + u[0] * g1 + v[0] * g2,
             A[1] + dy * t + u[1] * g1 + v[1] * g2,
             A[2] + dz * t + u[2] * g1 + v[2] * g2,
             [0.30, 0.68, 1.0],
-            70 + rand() * 90
+            85 + rand() * 110
           );
         }
       }
     }
 
     // Diffuse field
-    for (let i = 0; i < 22000; i++) {
+    for (let i = 0; i < 35000; i++) {
       const r = 1200 + (UNIVERSE_R - 1200) * Math.cbrt(rand());
       const ct = rand() * 2 - 1;
       const st = Math.sqrt(1 - ct * ct);
       const ph = rand() * TAU;
       const c = rand() < 0.55 ? [0.18, 0.36, 0.78] : [0.42, 0.66, 1.0];
-      push(r * st * Math.cos(ph), r * st * Math.sin(ph), r * ct, c, 45 + rand() * 70);
+      push(r * st * Math.cos(ph), r * st * Math.sin(ph), r * ct, c, 60 + rand() * 80);
     }
 
     // Observable horizon / last-scattering shell
-    for (let i = 0; i < 4200; i++) {
+    for (let i = 0; i < 5200; i++) {
       const ct = rand() * 2 - 1;
       const st = Math.sqrt(1 - ct * ct);
       const ph = rand() * TAU;
@@ -923,8 +923,8 @@
   /* ---------------- camera ---------------- */
   const cam = {
     theta: -0.78,
-    phi: 1.05,
-    radius: 2240,
+    phi: 1.02,
+    radius: 110000,
     target: [0, 0, 0],
   };
   const desired = {
@@ -942,7 +942,8 @@
   let pinchStart = 0, pinchRadius = 0;
 
   const state = {
-    maxDist: 1000,
+    stage: 'universe',
+    maxDist: UNIVERSE_R,
     brightness: 1,
     pointScale: 1,
     showLabels: true,
@@ -963,13 +964,53 @@
   }
 
   function syncMaxDistForCamera() {
-    if (desired.radius <= 2200) return;
+    if (desired.radius > 7000 && state.stage === 'laniakea') {
+      applyStage('universe', false);
+      return;
+    }
+    if (desired.radius < 4500 && state.stage === 'universe') {
+      applyStage('laniakea', false);
+      return;
+    }
+    if (desired.radius <= 2300) return;
     const md = clamp(desired.radius * 0.465, 1000, UNIVERSE_R);
     if (md > state.maxDist) {
       state.maxDist = md;
       syncUniverseRange();
       updateCounts();
     }
+  }
+
+  function applyStage(stage, withCamera = false) {
+    state.stage = stage;
+    const universe = stage === 'universe';
+    const title = $('#brandTitle');
+    const sub = $('#brandSub');
+    if (title) title.innerHTML = universe ? '宇宙网 <span>·</span> 可观宇宙' : '拉尼亚凯亚 <span>·</span> 超星系团';
+    if (sub) sub.innerHTML = universe ? 'COSMIC WEB <i>/</i> OBSERVABLE UNIVERSE' : 'LANIAKEA <i>/</i> SUPERCLUSTER';
+    state.maxDist = universe ? UNIVERSE_R : 1000;
+    if (withCamera) {
+      desired.target = [0, 0, 0];
+      desired.radius = universe ? 110000 : 2240;
+      desired.theta = universe ? -0.78 : -0.86;
+      desired.phi = universe ? 1.02 : 0.90;
+    }
+    syncUniverseRange();
+    updateCounts();
+  }
+
+  function enterLaniakea() {
+    if (state.stage === 'laniakea') return;
+    const go = () => applyStage('laniakea', true);
+    if (window.Warp && !window.Warp.busy) window.Warp.play('进入拉尼亚凯亚超星系团', go);
+    else go();
+  }
+
+  function enterUniverse() {
+    if (state.stage === 'universe') return;
+    const go = () => applyStage('universe', true);
+    if (window.Warp && !window.Warp.busy) window.Warp.play('返回可观测宇宙', go);
+    else go();
   }
 
   function updateCounts() {
@@ -1053,7 +1094,7 @@
     i.textContent = `${cleanName(item.en)} · ${distText(item.d)}`;
     txt.appendChild(b);
     txt.appendChild(i);
-    if (item.enterTo) {
+    if (item.enterTo || item.enterStage) {
       const em = document.createElement('em');
       em.className = 'enter-tip';
       em.textContent = '双击进入 ↗';
@@ -1062,8 +1103,9 @@
     el.appendChild(dot);
     el.appendChild(txt);
     bindDoubleActivate(el,
-      item.enterTo ? () => enterDetail(item.enterTo) : null,
-      () => focusLabel(item)
+      item.enterStage ? () => enterLaniakea() :
+        item.enterTo ? () => enterDetail(item.enterTo) : null,
+      item.enterStage ? () => openInfo(item) : () => focusLabel(item)
     );
     labelLayer.appendChild(el);
     item.el = el;
@@ -1088,7 +1130,12 @@
 
   function buildLabels() {
     const rankOne = SUPER.filter((s) => s.rank === 1);
-    const items = [];
+    const items = [{
+      zh: '拉尼亚凯亚超星系团', en: 'Laniakea Supercluster',
+      pos: [0, 0, 0], d: 0, kind: 'center', major: true, priority: 300,
+      blurb: '拉尼亚凯亚是本星系群所在的超星系团，直径约 5.2 亿光年。双击进入拉尼亚凯亚页面。',
+      enterStage: true,
+    }];
     for (const s of rankOne) {
       const isVirgo = s.en === 'Virgo Supercluster' || s.zh === '室女座超星系团';
       items.push({
@@ -1160,6 +1207,7 @@
 
   function updateLabels() {
     const ghost = !state.showLabels;
+    const universeStage = state.stage === 'universe';
     if (W <= 900 && panelEl.classList.contains('open')) {
       for (const l of labels) l.el.style.display = 'none';
       return;
@@ -1168,6 +1216,10 @@
     const topLimit = W < 700 ? 152 : 54;
     const panelRect = W > 900 ? panelEl.getBoundingClientRect() : null;
     for (const l of labels) {
+      if (universeStage && l.d < 900 && !l.enterStage) {
+        l.el.style.display = 'none';
+        continue;
+      }
       if (l.d > state.maxDist + 30) {
         l.el.style.display = 'none';
         continue;
@@ -1233,6 +1285,7 @@
       l.el.style.top = chosen.y.toFixed(1) + 'px';
       let op = clamp(1.25 - p.w / 6000, 0.62, 1);
       if (p.w > 3200) op *= 0.75;
+      if (universeStage) op = l.enterStage ? 1 : 0.90;
       l.el.style.opacity = op.toFixed(2);
       l.el.style.zIndex = String(100 - Math.floor(p.w / 20));
     }
@@ -1362,14 +1415,14 @@
     gl.drawArrays(gl.TRIANGLES, 0, buffers.glowCount);
   }
 
-  function drawCloud(key, count, alpha) {
+  function drawCloud(key, count, alpha, sizeScale = 1) {
     const b = buffers[key];
     if (!b || count <= 0) return;
     const p = programs.point;
     gl.useProgram(p.program);
     gl.uniformMatrix4fv(p.uniforms.uVP, false, viewProj);
     gl.uniform1f(p.uniforms.uPixelFactor, canvas.height * 0.95);
-    gl.uniform1f(p.uniforms.uSizeScale, state.pointScale * 1.18);
+    gl.uniform1f(p.uniforms.uSizeScale, state.pointScale * 1.18 * sizeScale);
     gl.uniform1f(p.uniforms.uAlpha, alpha);
     const stride = 0;
     bindAttr(p.attribs.aPos, b.pos, 3, stride, 0);
@@ -1418,8 +1471,8 @@
 
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const outerCount = outerCloud ? upperBound(outerCloud.dist, state.maxDist) : 0;
-    const outerAlpha = smoothstep(1050, 2600, state.maxDist) * 0.62 * state.brightness;
-    if (outerCount > 0) drawCloud('outer', outerCount, outerAlpha);
+    const outerAlpha = smoothstep(1050, 2600, state.maxDist) * 0.82 * state.brightness;
+    if (outerCount > 0) drawCloud('outer', outerCount, outerAlpha, 1.8);
     drawCloud('main', mainCount, 0.66 * state.brightness);
     if (state.showReal) drawCloud('real', realCount, 0.95);
     drawMilkyWay();
@@ -1524,40 +1577,47 @@
 
   function resetView() {
     desired.target = [0, 0, 0];
-    desired.theta = -0.78;
-    desired.phi = 1.05;
-    desired.radius = 2240;
-    state.maxDist = 1000;
+    if (state.stage === 'universe') {
+      desired.theta = -0.78;
+      desired.phi = 1.02;
+      desired.radius = 110000;
+      state.maxDist = UNIVERSE_R;
+    } else {
+      desired.theta = -0.86;
+      desired.phi = 0.90;
+      desired.radius = 2240;
+      state.maxDist = 1000;
+    }
     syncUniverseRange();
     updateCounts();
     holdUntil = 0;
     infoCard.hidden = true;
     document.querySelectorAll('#views button').forEach((b) => {
-      b.classList.toggle('on', b.dataset.view === 'iso');
+      b.classList.toggle('on', b.dataset.view === (state.stage === 'universe' ? 'universe' : 'iso'));
     });
   }
 
   function setView(kind) {
     if (kind === 'universe') {
+      applyStage('universe', true);
       desired.phi = 1.02;
       desired.theta = -0.78;
       desired.radius = 110000;
-      state.maxDist = UNIVERSE_R;
     } else if (kind === 'top') {
+      applyStage('laniakea', false);
       desired.phi = 0.1;
       desired.theta = -Math.PI / 2;
       desired.radius = 2750;
-      state.maxDist = 1000;
     } else if (kind === 'side') {
+      applyStage('laniakea', false);
       desired.phi = Math.PI / 2;
       desired.theta = -Math.PI / 2;
       desired.radius = 2850;
-      state.maxDist = 1000;
     } else {
-      desired.phi = 1.05;
-      desired.theta = -0.78;
+      applyStage('laniakea', false);
+      desired.phi = 0.90;
+      desired.theta = -0.86;
       desired.radius = 2240;
-      state.maxDist = 1000;
     }
     desired.target = [0, 0, 0];
     syncUniverseRange();
@@ -1757,6 +1817,8 @@
       buildLabels();
       bindUI();
       applyUrlState();
+      syncUniverseRange();
+      updateCounts();
       setProgress(100, '准备就绪');
       await sleep(220);
 
@@ -1837,6 +1899,9 @@
     get real() { return realCloud; },
     camera: cameraEye,
     reset: resetView,
+    setStage: applyStage,
+    enterLaniakea,
+    enterUniverse,
   };
 
   boot();
